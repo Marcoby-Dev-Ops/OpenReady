@@ -47,7 +47,7 @@ An assessment should show its scope, applicable controls, observed evidence, fai
 
 ## Draft v0.1 standard
 
-The experimental control catalog, JSON schemas, reference evidence evaluator, and synthetic example are defined in the [v0.1 standard](docs/standard-v0.1.md). This validates and aggregates **adjudicated evidence**, not repository code; the automated assessment CLI remains unimplemented.
+The experimental control catalog, JSON schemas, reference evidence evaluator, and synthetic example are defined in the [v0.1 standard](docs/standard-v0.1.md). This validates and aggregates **adjudicated evidence**, not repository code; the automated assessment CLI remains unimplemented. The [Control Handbook](docs/control-handbook/README.md) explains why each control matters and provides design, implementation and verification guidance for developers and AI agents.
 
 ## Project documents
 
