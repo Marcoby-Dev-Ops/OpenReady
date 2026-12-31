@@ -13,6 +13,8 @@ This is a proposed evidence protocol, not an approved public standard or a certi
 
 The [Control Handbook](control-handbook/README.md) explains rationale, principles, implementation choices, anti-patterns and example verification scenarios for every control. Its [structured guidance](../controls/guidance.json) is bound to each catalog control version and definition; it does not alter the authoritative catalog, scoring, evidence requirements or release decisions. See the [founder review and development trace guide](control-handbook/founder-review.md) for reviewable AI-assisted development.
 
+For practical use, follow the [Starter Toolkit](../QUICKSTART.md). The blank-bundle initializer creates unknown capabilities and no evidence; only the existing reference evaluator applies the policy.
+
 ## Capability selection
 
 For each defined capability record present, absent or unknown, and the basis for that declaration. A repository-discovery adapter will eventually generate candidate declarations from active source; a reviewer must confirm them. This draft uses a conjunctive applicability rule: all listed capabilities must be present. An empty list means universal. An explicitly absent prerequisite means non-applicable with the reason retained; an unknown prerequisite means unresolved unless another is absent. Evidence conflicting with a non-applicable declaration is rejected rather than silently discarded.
