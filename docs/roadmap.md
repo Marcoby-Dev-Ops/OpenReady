@@ -1,0 +1,46 @@
+# Roadmap (draft)
+
+## 0.1 — Standard and baseline
+
+- Define scope, evidence schema, control schema, applicability rules, severity, mandatory gates and maturity model.
+- Extract about 30–50 candidate controls from engineering lessons. Map to established public frameworks and define expected evidence.
+- Establish a sanitized benchmark fixture policy and publish named limitations.
+- Calibrate the draft against sanitized or synthetic reproductions of historical engineering defects and known-good examples; keep private code and customer details private.
+- Verify publication readiness and reference versions before versioned releases. Keep all public development surfaces, including Git history, branches, tags, issues, pull requests and release artifacts, free of private project data and references.
+
+## 0.2 — Executable repository assessment
+
+- TypeScript CLI; read-only local directory or GitHub repository input pinned to a commit.
+- Detect stack, active surfaces, dependencies, build/CI configuration and applicable control profiles.
+- Integrate existing scanners (e.g. Gitleaks, Semgrep, Trivy and OpenSSF Scorecard) rather than recreate them.
+- Normalize evidence, enforce blocker rules, distinguish partial/unverified states and emit JSON/Markdown.
+- No code execution in repository-only mode. No required API key for deterministic checks.
+
+## 0.3 — AI-assisted review
+
+- Model-agnostic optional reviewers for architecture, authorization, business logic, data integrity and reliability.
+- Treat model proposals as hypotheses; demand source references and record confidence and limitations.
+- Detect prompt injection, redact sensitive content and honor explicit provider authorization.
+
+## 0.4 — Verified assessment
+
+- Disposable, hardened runner with resource, credential and network isolation.
+- Build/test adapters; negative, concurrency and recovery test patterns.
+- Evaluate detection rate, false positives, coverage and repeatability using sanitized fixtures.
+- Separate verified behavior from source inspection; no production access without explicit authorization.
+
+## 0.5 — Distribution
+
+- GitHub Action, CI gates and commit-bound result badges with scope, date and framework version.
+- Public contribution/security disclosure process and versioned rule changes.
+- Publish methodology and sanitized case studies through public documentation and educational resources.
+
+## Later
+
+- Build mode: idea intake, requirements/risk profile, architecture, scaffolding and continuous assurance; integrate with existing spec-driven workflows and coding agents.
+- Optional hosted assessments, dashboards, orchestration integrations, and managed verification or remediation services. The open-source core remains independently executable.
+- Operational verification and continuous readiness monitoring, subject to explicit scope and access.
+
+## First milestone acceptance
+
+A user can read the draft standard and understand what it proves, what it does not prove, how findings become remediation tasks, and how a versioned control would be evaluated. Do not describe the project as production-ready, certified or released merely because a repository exists.

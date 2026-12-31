@@ -1,0 +1,64 @@
+# OpenReady
+
+**Build with AI. Ship with evidence.**
+
+OpenReady is an early-stage open-source production-readiness framework for modern software, especially applications built with AI assistance. It is an initiative of Marcoby. Its goal is to make rigorous engineering practices accessible to solo founders and small teams—not to claim that an automated scan certifies a product as secure.
+
+> Status: public development draft (v0.1). The control catalog, evidence schemas and reference evaluator are experimental; the automated assessment CLI, integrations and verified runner are not implemented. No production-readiness certification or versioned release is implied.
+
+## Why
+
+AI makes it inexpensive to produce working code. It does not make it inexpensive to establish that software is secure, reliable, recoverable, maintainable and ready to serve real customers. OpenReady aims to bridge that gap using repeatable controls and verifiable evidence.
+
+OpenReady grew out of our experience building internal software projects. We created it to turn the lessons we learned into a reusable framework, so other developers and teams can save time and effort, avoid repeating the same mistakes, and build production-ready software with greater confidence.
+
+The framework draws on practical engineering concepts such as tenant authorization, payment idempotency, durable execution, negative testing, migration rehearsal, verified restoration, scheduled-job parity and truthful completion. Public examples use sanitized or synthetic fixtures, not customer data or private repository content.
+
+## Two modes
+
+- **Assess:** point the framework at an existing repository and produce a scoped, evidence-backed readiness report and remediation plan.
+- **Build:** take an idea through requirements, design, implementation, continuous assessment, hardening, release and operation using the same controls. Integrate with existing spec-driven development and agent tools rather than building another coding agent.
+
+The first executable release focuses on assessing repositories. Build mode is a later extension.
+
+## Core principles
+
+1. Evidence before claims. Missing or skipped evidence is not a pass.
+2. Deterministic controls and scoring; AI assists discovery, interpretation and test design.
+3. Critical release blockers cannot be averaged away by a high score.
+4. Risk-based, capability-aware assessment; do not apply SaaS requirements to static websites.
+5. Separate source inspection, isolated behavioral verification and operational verification.
+6. Bind results to a commit, framework version, environment and evidence scope.
+7. Read-only by default. Treat repository content as untrusted. Never execute a repository or install its dependencies outside an explicitly authorized, isolated runner.
+8. Let users run the standard and reference tools independently of any proprietary product or platform.
+
+## Proposed experience
+
+```sh
+# Proposed interfaces — not implemented
+openready assess github.com/example/app --profile saas --depth repository
+openready verify ./app --profile saas --output json
+openready init
+openready plan
+openready release-check
+```
+
+An assessment should show its scope, applicable controls, observed evidence, failed and unverified controls, blocking findings, maturity outcome and prioritized remediation tasks.
+
+## Draft v0.1 standard
+
+The experimental control catalog, JSON schemas, reference evidence evaluator, and synthetic example are defined in the [v0.1 standard](docs/standard-v0.1.md). This validates and aggregates **adjudicated evidence**, not repository code; the automated assessment CLI remains unimplemented.
+
+## Project documents
+
+- [Framework outline](docs/framework.md)
+- [Draft v0.1 standard](docs/standard-v0.1.md)
+- [Development roadmap](docs/roadmap.md)
+- [Engineering lessons](docs/engineering-lessons.md)
+- [Agent and contributor guardrails](AGENTS.md)
+
+## Open-source direction
+
+OpenReady is being built in public. The standard, control library, scoring rules, reference evaluator and fixtures are developed as independently usable open-source artifacts; the CLI is planned. Issues, pull requests and roadmap discussion belong in this repository. Hosted and managed assessment, continuous monitoring and professional remediation may become optional commercial offerings. The project is licensed under the [Apache License 2.0](LICENSE). This development draft is not a certification, a formal release or a claim of trademark status.
+
+Maintained by Marcoby.

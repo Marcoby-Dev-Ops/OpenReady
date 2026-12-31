@@ -1,0 +1,381 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OpenReady adjudicated evidence bundle v0.1",
+  "type": "object",
+  "properties": {
+    "framework_version": {
+      "const": "0.1.0-draft"
+    },
+    "subject": {
+      "type": "object",
+      "properties": {
+        "repository": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "revision": {
+          "type": "string",
+          "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$"
+        }
+      },
+      "required": [
+        "repository",
+        "revision"
+      ],
+      "additionalProperties": false
+    },
+    "assessment_scope": {
+      "enum": [
+        "repository",
+        "verified",
+        "operational"
+      ]
+    },
+    "assessed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "synthetic": {
+      "type": "boolean"
+    },
+    "profile_label": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "capabilities": {
+      "type": "object",
+      "properties": {
+        "http_api": {
+          "type": "object",
+          "properties": {
+            "state": {
+              "enum": [
+                "present",
+                "absent",
+                "unknown"
+              ]
+            },
+            "basis": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            }
+          },
+          "required": [
+            "state",
+            "basis"
+          ],
+          "additionalProperties": false
+        },
+        "authentication": {
+          "type": "object",
+          "properties": {
+            "state": {
+              "enum": [
+                "present",
+                "absent",
+                "unknown"
+              ]
+            },
+            "basis": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            }
+          },
+          "required": [
+            "state",
+            "basis"
+          ],
+          "additionalProperties": false
+        },
+        "multi_tenant": {
+          "type": "object",
+          "properties": {
+            "state": {
+              "enum": [
+                "present",
+                "absent",
+                "unknown"
+              ]
+            },
+            "basis": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            }
+          },
+          "required": [
+            "state",
+            "basis"
+          ],
+          "additionalProperties": false
+        },
+        "persistent_data": {
+          "type": "object",
+          "properties": {
+            "state": {
+              "enum": [
+                "present",
+                "absent",
+                "unknown"
+              ]
+            },
+            "basis": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            }
+          },
+          "required": [
+            "state",
+            "basis"
+          ],
+          "additionalProperties": false
+        },
+        "payments": {
+          "type": "object",
+          "properties": {
+            "state": {
+              "enum": [
+                "present",
+                "absent",
+                "unknown"
+              ]
+            },
+            "basis": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            }
+          },
+          "required": [
+            "state",
+            "basis"
+          ],
+          "additionalProperties": false
+        },
+        "async_jobs": {
+          "type": "object",
+          "properties": {
+            "state": {
+              "enum": [
+                "present",
+                "absent",
+                "unknown"
+              ]
+            },
+            "basis": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            }
+          },
+          "required": [
+            "state",
+            "basis"
+          ],
+          "additionalProperties": false
+        },
+        "external_writes": {
+          "type": "object",
+          "properties": {
+            "state": {
+              "enum": [
+                "present",
+                "absent",
+                "unknown"
+              ]
+            },
+            "basis": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            }
+          },
+          "required": [
+            "state",
+            "basis"
+          ],
+          "additionalProperties": false
+        },
+        "agentic_ai": {
+          "type": "object",
+          "properties": {
+            "state": {
+              "enum": [
+                "present",
+                "absent",
+                "unknown"
+              ]
+            },
+            "basis": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            }
+          },
+          "required": [
+            "state",
+            "basis"
+          ],
+          "additionalProperties": false
+        },
+        "user_input": {
+          "type": "object",
+          "properties": {
+            "state": {
+              "enum": [
+                "present",
+                "absent",
+                "unknown"
+              ]
+            },
+            "basis": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            }
+          },
+          "required": [
+            "state",
+            "basis"
+          ],
+          "additionalProperties": false
+        },
+        "runtime_service": {
+          "type": "object",
+          "properties": {
+            "state": {
+              "enum": [
+                "present",
+                "absent",
+                "unknown"
+              ]
+            },
+            "basis": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            }
+          },
+          "required": [
+            "state",
+            "basis"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "http_api",
+        "authentication",
+        "multi_tenant",
+        "persistent_data",
+        "payments",
+        "async_jobs",
+        "external_writes",
+        "agentic_ai",
+        "user_input",
+        "runtime_service"
+      ],
+      "additionalProperties": false
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9._-]+$"
+          },
+          "control_id": {
+            "type": "string",
+            "pattern": "^[A-Z]+-[0-9]{3}$"
+          },
+          "control_version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "revision": {
+            "type": "string",
+            "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$"
+          },
+          "scope": {
+            "enum": [
+              "repository",
+              "verified",
+              "operational"
+            ]
+          },
+          "kind": {
+            "enum": [
+              "source_review",
+              "static_scan",
+              "behavioral_test",
+              "operational_observation"
+            ]
+          },
+          "environment": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "locator": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "assertion": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "outcome": {
+            "enum": [
+              "pass",
+              "fail",
+              "observed",
+              "inconclusive"
+            ]
+          },
+          "limitations": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "control_id",
+          "control_version",
+          "revision",
+          "scope",
+          "kind",
+          "environment",
+          "locator",
+          "assertion",
+          "outcome",
+          "limitations"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "framework_version",
+    "subject",
+    "assessment_scope",
+    "assessed_at",
+    "synthetic",
+    "profile_label",
+    "capabilities",
+    "evidence"
+  ],
+  "additionalProperties": false
+}

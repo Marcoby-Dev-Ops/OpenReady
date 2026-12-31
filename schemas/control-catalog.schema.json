@@ -1,0 +1,270 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OpenReady control catalog v0.1",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": "0.1.0-draft"
+    },
+    "domains": {
+      "type": "object",
+      "properties": {
+        "security": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "data_integrity": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "reliability": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "testing": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "deployment": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "architecture": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "observability": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "performance": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "maintainability": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "governance": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "security",
+        "data_integrity",
+        "reliability",
+        "testing",
+        "deployment",
+        "architecture",
+        "observability",
+        "performance",
+        "maintainability",
+        "governance"
+      ],
+      "additionalProperties": false
+    },
+    "capabilities": {
+      "const": [
+        "http_api",
+        "authentication",
+        "multi_tenant",
+        "persistent_data",
+        "payments",
+        "async_jobs",
+        "external_writes",
+        "agentic_ai",
+        "user_input",
+        "runtime_service"
+      ]
+    },
+    "references": {
+      "type": "object",
+      "properties": {
+        "SSDF": {
+          "type": "string",
+          "format": "uri"
+        },
+        "ASVS": {
+          "type": "string",
+          "format": "uri"
+        },
+        "SAMM": {
+          "type": "string",
+          "format": "uri"
+        },
+        "SCORECARD": {
+          "type": "string",
+          "format": "uri"
+        },
+        "SRE": {
+          "type": "string",
+          "format": "uri"
+        },
+        "DORA": {
+          "type": "string",
+          "format": "uri"
+        },
+        "AI-RMF": {
+          "type": "string",
+          "format": "uri"
+        },
+        "OWASP-AGENT": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "SSDF",
+        "ASVS",
+        "SAMM",
+        "SCORECARD",
+        "SRE",
+        "DORA",
+        "AI-RMF",
+        "OWASP-AGENT"
+      ],
+      "additionalProperties": false
+    },
+    "controls": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Z]+-[0-9]{3}$"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "domain": {
+            "enum": [
+              "security",
+              "data_integrity",
+              "reliability",
+              "testing",
+              "deployment",
+              "architecture",
+              "observability",
+              "performance",
+              "maintainability",
+              "governance"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "severity": {
+            "enum": [
+              "critical",
+              "high",
+              "medium",
+              "low"
+            ]
+          },
+          "blocking": {
+            "type": "boolean"
+          },
+          "applies_when": {
+            "type": "object",
+            "properties": {
+              "all_of": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "http_api",
+                    "authentication",
+                    "multi_tenant",
+                    "persistent_data",
+                    "payments",
+                    "async_jobs",
+                    "external_writes",
+                    "agentic_ai",
+                    "user_input",
+                    "runtime_service"
+                  ]
+                },
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "all_of"
+            ],
+            "additionalProperties": false
+          },
+          "minimum_scope": {
+            "enum": [
+              "repository",
+              "verified",
+              "operational"
+            ]
+          },
+          "requirement": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "expected_evidence": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "inspired_by": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "SSDF",
+                "ASVS",
+                "SAMM",
+                "SCORECARD",
+                "SRE",
+                "DORA",
+                "AI-RMF",
+                "OWASP-AGENT"
+              ]
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "domain",
+          "title",
+          "severity",
+          "blocking",
+          "applies_when",
+          "minimum_scope",
+          "requirement",
+          "expected_evidence",
+          "inspired_by"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "version",
+    "domains",
+    "capabilities",
+    "references",
+    "controls"
+  ],
+  "additionalProperties": false
+}

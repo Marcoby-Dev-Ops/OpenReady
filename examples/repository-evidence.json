@@ -1,0 +1,100 @@
+{
+  "framework_version": "0.1.0-draft",
+  "subject": {
+    "repository": "synthetic/example-customer-portal",
+    "revision": "0000000000000000000000000000000000000000"
+  },
+  "assessment_scope": "repository",
+  "assessed_at": "2026-12-30T20:00:00Z",
+  "synthetic": true,
+  "profile_label": "Illustrative SaaS portal (fictional, no source actually scanned)",
+  "capabilities": {
+    "http_api": {
+      "state": "present",
+      "basis": "Illustrative capability declaration; not an actual discovery result"
+    },
+    "authentication": {
+      "state": "present",
+      "basis": "Illustrative capability declaration; not an actual discovery result"
+    },
+    "multi_tenant": {
+      "state": "present",
+      "basis": "Illustrative capability declaration; not an actual discovery result"
+    },
+    "persistent_data": {
+      "state": "present",
+      "basis": "Illustrative capability declaration; not an actual discovery result"
+    },
+    "payments": {
+      "state": "absent",
+      "basis": "Illustrative capability declaration; not an actual discovery result"
+    },
+    "async_jobs": {
+      "state": "absent",
+      "basis": "Illustrative capability declaration; not an actual discovery result"
+    },
+    "external_writes": {
+      "state": "absent",
+      "basis": "Illustrative capability declaration; not an actual discovery result"
+    },
+    "agentic_ai": {
+      "state": "absent",
+      "basis": "Illustrative capability declaration; not an actual discovery result"
+    },
+    "user_input": {
+      "state": "present",
+      "basis": "Illustrative capability declaration; not an actual discovery result"
+    },
+    "runtime_service": {
+      "state": "present",
+      "basis": "Illustrative capability declaration; not an actual discovery result"
+    }
+  },
+  "evidence": [
+    {
+      "id": "example-workflow-1",
+      "control_id": "DEP-002",
+      "control_version": 1,
+      "revision": "0000000000000000000000000000000000000000",
+      "scope": "repository",
+      "kind": "source_review",
+      "environment": "fictional sample",
+      "locator": "fixture://workflow",
+      "assertion": "Assume candidate has versioned release procedure with required review and gates.",
+      "outcome": "pass",
+      "limitations": [
+        "Illustrative evidence; no repository inspected."
+      ]
+    },
+    {
+      "id": "example-tenant-review-1",
+      "control_id": "SEC-005",
+      "control_version": 1,
+      "revision": "0000000000000000000000000000000000000000",
+      "scope": "repository",
+      "kind": "source_review",
+      "environment": "fictional sample",
+      "locator": "fixture://routes",
+      "assertion": "Assume tenant-aware middleware is present; behavioral isolation has not been exercised.",
+      "outcome": "observed",
+      "limitations": [
+        "Illustrative source observation; no executable test."
+      ]
+    },
+    {
+      "id": "example-secret-1",
+      "control_id": "SEC-001",
+      "control_version": 1,
+      "revision": "0000000000000000000000000000000000000000",
+      "scope": "repository",
+      "kind": "static_scan",
+      "environment": "fictional sample",
+      "locator": "fixture://scan",
+      "assertion": "Assume scanner finding is adjudicated as a confirmed exposed credential.",
+      "outcome": "fail",
+      "limitations": [
+        "No real credential; deliberately simulated release blocker."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,838 @@
+{
+  "version": "0.1.0-draft",
+  "domains": {
+    "security": 20,
+    "data_integrity": 15,
+    "reliability": 15,
+    "testing": 10,
+    "deployment": 10,
+    "architecture": 10,
+    "observability": 5,
+    "performance": 5,
+    "maintainability": 5,
+    "governance": 5
+  },
+  "capabilities": [
+    "http_api",
+    "authentication",
+    "multi_tenant",
+    "persistent_data",
+    "payments",
+    "async_jobs",
+    "external_writes",
+    "agentic_ai",
+    "user_input",
+    "runtime_service"
+  ],
+  "references": {
+    "SSDF": "https://csrc.nist.gov/Projects/ssdf",
+    "ASVS": "https://asvs.owasp.org/",
+    "SAMM": "https://owaspsamm.org/",
+    "SCORECARD": "https://scorecard.dev/",
+    "SRE": "https://sre.google/",
+    "DORA": "https://dora.dev/",
+    "AI-RMF": "https://www.nist.gov/itl/ai-risk-management-framework",
+    "OWASP-AGENT": "https://genai.owasp.org/top-10-for-agentic-applications-2026/"
+  },
+  "controls": [
+    {
+      "id": "SEC-001",
+      "version": 1,
+      "domain": "security",
+      "title": "Secrets excluded",
+      "severity": "critical",
+      "blocking": true,
+      "applies_when": {
+        "all_of": []
+      },
+      "minimum_scope": "repository",
+      "requirement": "Scan tracked files and reachable Git history for active credentials; investigate every confirmed match and record rotation status without reproducing secrets.",
+      "expected_evidence": "A reviewed secret-scan result and sanitized disposition for every confirmed secret.",
+      "inspired_by": [
+        "SSDF",
+        "SCORECARD"
+      ]
+    },
+    {
+      "id": "SEC-002",
+      "version": 1,
+      "domain": "security",
+      "title": "Dependency vulnerabilities",
+      "severity": "high",
+      "blocking": true,
+      "applies_when": {
+        "all_of": []
+      },
+      "minimum_scope": "repository",
+      "requirement": "Inventory resolved production dependencies and review applicable high/critical vulnerabilities, including unsupported packages and documented exceptions.",
+      "expected_evidence": "Lockfile-derived inventory, timestamped advisory scan, exploitability and disposition.",
+      "inspired_by": [
+        "SSDF",
+        "SCORECARD"
+      ]
+    },
+    {
+      "id": "SEC-003",
+      "version": 1,
+      "domain": "security",
+      "title": "Credential verification",
+      "severity": "critical",
+      "blocking": true,
+      "applies_when": {
+        "all_of": [
+          "authentication"
+        ]
+      },
+      "minimum_scope": "verified",
+      "requirement": "Reject invalid, expired and revoked authentication credentials; prove valid credentials only grant intended access.",
+      "expected_evidence": "Positive and negative authentication tests using synthetic accounts.",
+      "inspired_by": [
+        "ASVS"
+      ]
+    },
+    {
+      "id": "SEC-004",
+      "version": 1,
+      "domain": "security",
+      "title": "Route authorization",
+      "severity": "critical",
+      "blocking": true,
+      "applies_when": {
+        "all_of": [
+          "http_api"
+        ]
+      },
+      "minimum_scope": "verified",
+      "requirement": "Inventory reachable sensitive routes, define permitted principals and test anonymous, insufficient-role and authorized requests.",
+      "expected_evidence": "Route-to-policy inventory and HTTP assertions for all declared sensitive routes.",
+      "inspired_by": [
+        "ASVS"
+      ]
+    },
+    {
+      "id": "SEC-005",
+      "version": 1,
+      "domain": "security",
+      "title": "Tenant and owner isolation",
+      "severity": "critical",
+      "blocking": true,
+      "applies_when": {
+        "all_of": [
+          "multi_tenant"
+        ]
+      },
+      "minimum_scope": "verified",
+      "requirement": "Prove authorized reads/writes and denial of foreign record access, guessed IDs, indirect links and derived counts across distinct tenants.",
+      "expected_evidence": "Two-tenant synthetic fixture, REST/UI/worker coverage as applicable, no disclosure or mutation.",
+      "inspired_by": [
+        "ASVS"
+      ]
+    },
+    {
+      "id": "SEC-006",
+      "version": 1,
+      "domain": "security",
+      "title": "Untrusted input",
+      "severity": "critical",
+      "blocking": true,
+      "applies_when": {
+        "all_of": [
+          "user_input"
+        ]
+      },
+      "minimum_scope": "verified",
+      "requirement": "Validate untrusted input at authoritative boundaries and prevent injection or interpretation in relevant sinks.",
+      "expected_evidence": "Input/sink map, negative tests and verified output/side-effect behavior.",
+      "inspired_by": [
+        "ASVS"
+      ]
+    },
+    {
+      "id": "SEC-007",
+      "version": 1,
+      "domain": "security",
+      "title": "Secure runtime configuration",
+      "severity": "high",
+      "blocking": true,
+      "applies_when": {
+        "all_of": []
+      },
+      "minimum_scope": "operational",
+      "requirement": "Verify deployed secrets/configuration, secure transport and least-privilege defaults; reject unsafe modes.",
+      "expected_evidence": "Redacted read-only configuration inspection tied to deployed revision.",
+      "inspired_by": [
+        "ASVS",
+        "SSDF"
+      ]
+    },
+    {
+      "id": "SEC-008",
+      "version": 1,
+      "domain": "security",
+      "title": "Session and account lifecycle",
+      "severity": "high",
+      "blocking": true,
+      "applies_when": {
+        "all_of": [
+          "authentication"
+        ]
+      },
+      "minimum_scope": "verified",
+      "requirement": "Test logout, credential replacement and account-linking/role changes so stale or mismatched authority cannot remain valid.",
+      "expected_evidence": "Synthetic session lifecycle negative and positive tests.",
+      "inspired_by": [
+        "ASVS"
+      ]
+    },
+    {
+      "id": "SEC-009",
+      "version": 1,
+      "domain": "security",
+      "title": "Agent boundary and prompt injection",
+      "severity": "high",
+      "blocking": true,
+      "applies_when": {
+        "all_of": [
+          "agentic_ai"
+        ]
+      },
+      "minimum_scope": "verified",
+      "requirement": "Treat retrieved content as untrusted; prevent injected instructions from granting authority or disclosing secrets.",
+      "expected_evidence": "Synthetic untrusted content and scope/side-effect tests.",
+      "inspired_by": [
+        "AI-RMF",
+        "OWASP-AGENT"
+      ]
+    },
+    {
+      "id": "DATA-001",
+      "version": 1,
+      "domain": "data_integrity",
+      "title": "Authoritative persistence",
+      "severity": "high",
+      "blocking": true,
+      "applies_when": {
+        "all_of": [
+          "persistent_data"
+        ]
+      },
+      "minimum_scope": "verified",
+      "requirement": "Establish authoritative record ownership and verify concurrent updates cannot silently lose or overwrite protected state.",
+      "expected_evidence": "Data ownership map and transaction/concurrency assertions.",
+      "inspired_by": [
+        "ASVS",
+        "SSDF"
+      ]
+    },
+    {
+      "id": "DATA-002",
+      "version": 1,
+      "domain": "data_integrity",
+      "title": "Migration correctness",
+      "severity": "high",
+      "blocking": true,
+      "applies_when": {
+        "all_of": [
+          "persistent_data"
+        ]
+      },
+      "minimum_scope": "verified",
+      "requirement": "Apply all migrations to a clean store and upgrade a representative prior-version disposable dataset without unintended data loss or schema drift.",
+      "expected_evidence": "Migration and schema comparison logs plus before/after synthetic records.",
+      "inspired_by": [
+        "SSDF",
+        "SRE"
+      ]
+    },
+    {
+      "id": "DATA-003",
+      "version": 1,
+      "domain": "data_integrity",
+      "title": "Verified recovery",
+      "severity": "critical",
+      "blocking": true,
+      "applies_when": {
+        "all_of": [
+          "persistent_data"
+        ]
+      },
+      "minimum_scope": "operational",
+      "requirement": "Rehearse recovery from actual approved backup material in an isolated environment; compare scoped records and document missing items and recovery time.",
+      "expected_evidence": "Backup identity, restore transcript, record checksums and limitations; never restore into production.",
+      "inspired_by": [
+        "SRE"
+      ]
+    },
+    {
+      "id": "DATA-004",
+      "version": 1,
+      "domain": "data_integrity",
+      "title": "Server-authoritative money",
+      "severity": "critical",
+      "blocking": true,
+      "applies_when": {
+        "all_of": [
+          "payments"
+        ]
+      },
+      "minimum_scope": "verified",
+      "requirement": "Compute price, currency, eligibility and entitlement on trusted server-side records; reject client manipulation.",
+      "expected_evidence": "Tampered checkout and valid purchase tests with sandbox or synthetic provider.",
+      "inspired_by": [
+        "ASVS"
+      ]
+    },
+    {
+      "id": "DATA-005",
+      "version": 1,
+      "domain": "data_integrity",
+      "title": "Financial reconciliation",
+      "severity": "critical",
+      "blocking": true,
+      "applies_when": {
+        "all_of": [
+          "payments"
+        ]
+      },
+      "minimum_scope": "verified",
+      "requirement": "Verify signed events, replay/delayed ordering and settlement/reversal reconciliation against provider truth.",
+      "expected_evidence": "Sandbox/synthetic payment fixtures, before/after order and entitlement assertions.",
+      "inspired_by": [
+        "ASVS",
+        "SRE"
+      ]
+    },
+    {
+      "id": "REL-001",
+      "version": 1,
+      "domain": "reliability",
+      "title": "Visible outcomes",
+      "severity": "high",
+      "blocking": true,
+      "applies_when": {
+        "all_of": []
+      },
+      "minimum_scope": "verified",
+      "requirement": "Distinguish success, failure and uncertain outcomes for supported critical user journeys; never report success after a failed required commit.",
+      "expected_evidence": "Fault-injection and successful journey assertions against authoritative state.",
+      "inspired_by": [
+        "SRE"
+      ]
+    },
+    {
+      "id": "REL-002",
+      "version": 1,
+      "domain": "reliability",
+      "title": "Durable execution",
+      "severity": "critical",
+      "blocking": true,
+      "applies_when": {
+        "all_of": [
+          "external_writes"
+        ]
+      },
+      "minimum_scope": "verified",
+      "requirement": "Persist authorized intent before dispatch; recover known outcomes without blindly repeating consequential external actions.",
+      "expected_evidence": "Injected persistence failures and recovery tests with side-effect counts.",
+      "inspired_by": [
+        "SRE",
+        "OWASP-AGENT"
+      ]
+    },
+    {
+      "id": "REL-003",
+      "version": 1,
+      "domain": "reliability",
+      "title": "Concurrent and duplicate requests",
+      "severity": "high",
+      "blocking": true,
+      "applies_when": {
+        "all_of": [
+          "async_jobs"
+        ]
+      },
+      "minimum_scope": "verified",
+      "requirement": "Handle overlapping or replayed jobs with durable claims/idempotency and bounded retry, including interruptions.",
+      "expected_evidence": "Deterministic overlap, retry and interruption fixtures with final state assertions.",
+      "inspired_by": [
+        "SRE"
+      ]
+    },
+    {
+      "id": "REL-004",
+      "version": 1,
+      "domain": "reliability",
+      "title": "Scheduled authorization parity",
+      "severity": "critical",
+      "blocking": true,
+      "applies_when": {
+        "all_of": [
+          "async_jobs",
+          "authentication"
+        ]
+      },
+      "minimum_scope": "verified",
+      "requirement": "Recheck current actor/workspace and permissions at scheduled dispatch; revoked access cannot execute old authority.",
+      "expected_evidence": "Schedule, revoke and dispatch negative test plus allowed fixture.",
+      "inspired_by": [
+        "ASVS",
+        "SRE"
+      ]
+    },
+    {
+      "id": "REL-005",
+      "version": 1,
+      "domain": "reliability",
+      "title": "Dependency failure handling",
+      "severity": "high",
+      "blocking": true,
+      "applies_when": {
+        "all_of": [
+          "runtime_service"
+        ]
+      },
+      "minimum_scope": "verified",
+      "requirement": "Survive declared dependency unavailability without false success, uncontrolled retry or silent data loss.",
+      "expected_evidence": "Fault-injection run, bounded retry and explicit error/recovery assertions.",
+      "inspired_by": [
+        "SRE"
+      ]
+    },
+    {
+      "id": "REL-006",
+      "version": 1,
+      "domain": "reliability",
+      "title": "Agent execution verification",
+      "severity": "high",
+      "blocking": true,
+      "applies_when": {
+        "all_of": [
+          "agentic_ai"
+        ]
+      },
+      "minimum_scope": "verified",
+      "requirement": "Prove consequential agent claims reflect verified receipts or explicit uncertainty, not model narration.",
+      "expected_evidence": "Synthetic agent scenarios adjudicated against tool outcomes and authoritative state.",
+      "inspired_by": [
+        "AI-RMF",
+        "OWASP-AGENT"
+      ]
+    },
+    {
+      "id": "TEST-001",
+      "version": 1,
+      "domain": "testing",
+      "title": "Reproducible test command",
+      "severity": "high",
+      "blocking": true,
+      "applies_when": {
+        "all_of": []
+      },
+      "minimum_scope": "repository",
+      "requirement": "Document one safe test command and its prerequisites, with versions/lockfiles and supported test boundaries.",
+      "expected_evidence": "Manifest, CI configuration and documented command.",
+      "inspired_by": [
+        "SSDF"
+      ]
+    },
+    {
+      "id": "TEST-002",
+      "version": 1,
+      "domain": "testing",
+      "title": "Critical journey coverage",
+      "severity": "high",
+      "blocking": true,
+      "applies_when": {
+        "all_of": []
+      },
+      "minimum_scope": "verified",
+      "requirement": "Define supported critical journeys and run assertions covering success and relevant failures on the candidate revision.",
+      "expected_evidence": "Journey list, test results and explicitly excluded paths.",
+      "inspired_by": [
+        "SSDF",
+        "SRE"
+      ]
+    },
+    {
+      "id": "TEST-003",
+      "version": 1,
+      "domain": "testing",
+      "title": "Regression test effectiveness",
+      "severity": "medium",
+      "blocking": false,
+      "applies_when": {
+        "all_of": []
+      },
+      "minimum_scope": "verified",
+      "requirement": "For meaningful historical or seeded defects, prove regression tests fail on broken behavior and pass after correction.",
+      "expected_evidence": "Known-bad and known-good test transcripts, or equivalent mutation results.",
+      "inspired_by": [
+        "SSDF"
+      ]
+    },
+    {
+      "id": "TEST-004",
+      "version": 1,
+      "domain": "testing",
+      "title": "Isolated integration fixtures",
+      "severity": "high",
+      "blocking": true,
+      "applies_when": {
+        "all_of": []
+      },
+      "minimum_scope": "verified",
+      "requirement": "Run tests in disposable environments using synthetic data and non-production dependencies; demonstrate no production access.",
+      "expected_evidence": "Environment configuration, test fixture manifest and isolation assertions.",
+      "inspired_by": [
+        "SSDF"
+      ]
+    },
+    {
+      "id": "DEP-001",
+      "version": 1,
+      "domain": "deployment",
+      "title": "Reproducible build",
+      "severity": "high",
+      "blocking": true,
+      "applies_when": {
+        "all_of": []
+      },
+      "minimum_scope": "verified",
+      "requirement": "Build the declared application from the exact revision with resolved dependencies and documented runtime version.",
+      "expected_evidence": "Build transcript, revision, toolchain and artifact digest.",
+      "inspired_by": [
+        "SSDF",
+        "SCORECARD"
+      ]
+    },
+    {
+      "id": "DEP-002",
+      "version": 1,
+      "domain": "deployment",
+      "title": "Release workflow",
+      "severity": "high",
+      "blocking": true,
+      "applies_when": {
+        "all_of": []
+      },
+      "minimum_scope": "repository",
+      "requirement": "Document version-controlled CI/CD or equivalent release process, including review and mandatory checks before promotion.",
+      "expected_evidence": "Workflow or reproducible release runbook and required checks configuration.",
+      "inspired_by": [
+        "SSDF",
+        "DORA"
+      ]
+    },
+    {
+      "id": "DEP-003",
+      "version": 1,
+      "domain": "deployment",
+      "title": "Rollback and recovery plan",
+      "severity": "high",
+      "blocking": true,
+      "applies_when": {
+        "all_of": []
+      },
+      "minimum_scope": "verified",
+      "requirement": "Demonstrate a reversible release or documented forward recovery in a representative isolated environment.",
+      "expected_evidence": "Candidate/previous revision, rollback or recovery rehearsal and data assertions.",
+      "inspired_by": [
+        "SRE",
+        "DORA"
+      ]
+    },
+    {
+      "id": "DEP-004",
+      "version": 1,
+      "domain": "deployment",
+      "title": "Deployed revision identity",
+      "severity": "high",
+      "blocking": true,
+      "applies_when": {
+        "all_of": []
+      },
+      "minimum_scope": "operational",
+      "requirement": "Establish that the running deployed application is the assessed revision/artifact, not merely a merged commit or healthy prior image.",
+      "expected_evidence": "Read-only deployment identity and post-deploy verification records.",
+      "inspired_by": [
+        "SRE",
+        "DORA"
+      ]
+    },
+    {
+      "id": "ARCH-001",
+      "version": 1,
+      "domain": "architecture",
+      "title": "Active surface inventory",
+      "severity": "high",
+      "blocking": true,
+      "applies_when": {
+        "all_of": []
+      },
+      "minimum_scope": "repository",
+      "requirement": "Enumerate actual entry points and reachable code, label archived/experimental/unclassified areas and record exclusions.",
+      "expected_evidence": "Source-backed route/entrypoint inventory and dependency map.",
+      "inspired_by": [
+        "SSDF"
+      ]
+    },
+    {
+      "id": "ARCH-002",
+      "version": 1,
+      "domain": "architecture",
+      "title": "Trust and ownership boundaries",
+      "severity": "high",
+      "blocking": true,
+      "applies_when": {
+        "all_of": []
+      },
+      "minimum_scope": "repository",
+      "requirement": "Document identities, trust boundaries, responsibilities and authoritative sources for applicable components.",
+      "expected_evidence": "Architecture description linked to actual implementation paths.",
+      "inspired_by": [
+        "SSDF",
+        "ASVS"
+      ]
+    },
+    {
+      "id": "ARCH-003",
+      "version": 1,
+      "domain": "architecture",
+      "title": "Centralized critical invariants",
+      "severity": "medium",
+      "blocking": false,
+      "applies_when": {
+        "all_of": []
+      },
+      "minimum_scope": "repository",
+      "requirement": "Trace shared critical policies to owning layers and flag conflicting or duplicated definitions.",
+      "expected_evidence": "Source-linked invariant and call-site analysis, with unresolved paths reported.",
+      "inspired_by": [
+        "SSDF",
+        "ASVS"
+      ]
+    },
+    {
+      "id": "OBS-001",
+      "version": 1,
+      "domain": "observability",
+      "title": "Live monitoring and alert delivery",
+      "severity": "high",
+      "blocking": true,
+      "applies_when": {
+        "all_of": []
+      },
+      "minimum_scope": "operational",
+      "requirement": "Verify health and relevant error signals are collected and an alert reaches the responsible operator through an approved non-disruptive check.",
+      "expected_evidence": "Monitoring scope, alert-delivery evidence, owner and timestamp.",
+      "inspired_by": [
+        "SRE"
+      ]
+    },
+    {
+      "id": "OBS-002",
+      "version": 1,
+      "domain": "observability",
+      "title": "Safe diagnostic logging",
+      "severity": "high",
+      "blocking": true,
+      "applies_when": {
+        "all_of": [
+          "runtime_service"
+        ]
+      },
+      "minimum_scope": "verified",
+      "requirement": "Log relevant errors and correlation data without exposing secrets or sensitive payloads.",
+      "expected_evidence": "Synthetic error run and sanitized log assertions.",
+      "inspired_by": [
+        "SRE",
+        "ASVS"
+      ]
+    },
+    {
+      "id": "OBS-003",
+      "version": 1,
+      "domain": "observability",
+      "title": "Scheduled work visibility",
+      "severity": "high",
+      "blocking": true,
+      "applies_when": {
+        "all_of": [
+          "async_jobs"
+        ]
+      },
+      "minimum_scope": "operational",
+      "requirement": "Observe actual scheduled work completing, and demonstrate that failed or interrupted work is visible.",
+      "expected_evidence": "Approved runtime observation with job identity, outcome and investigation limits.",
+      "inspired_by": [
+        "SRE"
+      ]
+    },
+    {
+      "id": "PERF-001",
+      "version": 1,
+      "domain": "performance",
+      "title": "Performance budget",
+      "severity": "medium",
+      "blocking": false,
+      "applies_when": {
+        "all_of": []
+      },
+      "minimum_scope": "verified",
+      "requirement": "Define performance objectives for critical journeys and measure representative response times and resource use.",
+      "expected_evidence": "Documented workload, environment, sample and measured results.",
+      "inspired_by": [
+        "SRE"
+      ]
+    },
+    {
+      "id": "PERF-002",
+      "version": 1,
+      "domain": "performance",
+      "title": "Resource limits",
+      "severity": "high",
+      "blocking": true,
+      "applies_when": {
+        "all_of": [
+          "runtime_service"
+        ]
+      },
+      "minimum_scope": "verified",
+      "requirement": "Exercise declared request, payload and concurrency limits; prohibit unbounded work for untrusted requests.",
+      "expected_evidence": "Representative limit tests, configured thresholds and resulting error behavior.",
+      "inspired_by": [
+        "ASVS",
+        "SRE"
+      ]
+    },
+    {
+      "id": "MAIN-001",
+      "version": 1,
+      "domain": "maintainability",
+      "title": "Setup and run documentation",
+      "severity": "medium",
+      "blocking": false,
+      "applies_when": {
+        "all_of": []
+      },
+      "minimum_scope": "repository",
+      "requirement": "Document supported runtime, setup, configuration, run/test and recovery entry points; distinguish active and obsolete instructions.",
+      "expected_evidence": "Reviewed docs with source/manifest correspondence.",
+      "inspired_by": [
+        "SSDF"
+      ]
+    },
+    {
+      "id": "MAIN-002",
+      "version": 1,
+      "domain": "maintainability",
+      "title": "Locked dependencies",
+      "severity": "high",
+      "blocking": true,
+      "applies_when": {
+        "all_of": []
+      },
+      "minimum_scope": "repository",
+      "requirement": "Pin or otherwise reproducibly resolve third-party dependency versions and runtime versions where applicable.",
+      "expected_evidence": "Dependency manifests, lockfiles or equivalent reproducible resolution.",
+      "inspired_by": [
+        "SSDF",
+        "SCORECARD"
+      ]
+    },
+    {
+      "id": "MAIN-003",
+      "version": 1,
+      "domain": "maintainability",
+      "title": "Ownership of technical debt",
+      "severity": "medium",
+      "blocking": false,
+      "applies_when": {
+        "all_of": []
+      },
+      "minimum_scope": "repository",
+      "requirement": "Track unresolved material technical debt and unsupported components separately from completed functionality.",
+      "expected_evidence": "Version-linked debt register with impact and remediation owner.",
+      "inspired_by": [
+        "SAMM"
+      ]
+    },
+    {
+      "id": "GOV-001",
+      "version": 1,
+      "domain": "governance",
+      "title": "Supported scope and release decision",
+      "severity": "high",
+      "blocking": true,
+      "applies_when": {
+        "all_of": []
+      },
+      "minimum_scope": "repository",
+      "requirement": "Declare intended users, supported vs experimental capabilities, risk and mandatory release gates; identify decision owner.",
+      "expected_evidence": "Versioned scope, control applicability and release decision policy.",
+      "inspired_by": [
+        "SSDF",
+        "SAMM"
+      ]
+    },
+    {
+      "id": "GOV-002",
+      "version": 1,
+      "domain": "governance",
+      "title": "Informed approval for consequential actions",
+      "severity": "critical",
+      "blocking": true,
+      "applies_when": {
+        "all_of": [
+          "external_writes",
+          "agentic_ai"
+        ]
+      },
+      "minimum_scope": "verified",
+      "requirement": "Bind approvals to the exact action, destination, content, account and consequences; refuse modified or stale authority.",
+      "expected_evidence": "Synthetic approve/deny/change/revoke and concurrent-dispatch tests.",
+      "inspired_by": [
+        "OWASP-AGENT",
+        "AI-RMF"
+      ]
+    },
+    {
+      "id": "GOV-003",
+      "version": 1,
+      "domain": "governance",
+      "title": "Production acceptance record",
+      "severity": "high",
+      "blocking": true,
+      "applies_when": {
+        "all_of": []
+      },
+      "minimum_scope": "operational",
+      "requirement": "Record exact deployed revision, verification scope, results, unresolved limitations and named release authority.",
+      "expected_evidence": "Candidate-bound production acceptance record; no claim based on issue closure.",
+      "inspired_by": [
+        "SSDF",
+        "SRE"
+      ]
+    },
+    {
+      "id": "GOV-004",
+      "version": 1,
+      "domain": "governance",
+      "title": "AI data routing and permissions",
+      "severity": "high",
+      "blocking": true,
+      "applies_when": {
+        "all_of": [
+          "agentic_ai"
+        ]
+      },
+      "minimum_scope": "verified",
+      "requirement": "Enforce allowed model/provider/data scope and demonstrate that denied exchanges are not dispatched.",
+      "expected_evidence": "Synthetic allowed/denied routing tests and no-dispatch assertions.",
+      "inspired_by": [
+        "AI-RMF",
+        "OWASP-AGENT"
+      ]
+    }
+  ]
+}
