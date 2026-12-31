@@ -43,30 +43,32 @@ Missing evidence never counts as a pass. A high score cannot compensate for a fa
 
 ## Path A — Assess an existing project
 
-1. Save a private copy of the [assessment worksheet](templates/assessment.md) outside any public repository. Record the target's exact clean revision, supported capabilities, environment, scope and authorized boundaries. Use a redacted project alias instead of credentials or private information.
+1. Choose an access-restricted directory outside all Git checkouts, public/shared folders and unapproved cloud sync. Save your private copy of the [assessment worksheet](templates/assessment.md), evidence bundle, reports and agent outputs there. The practice files above are fictional; real assessment artifacts can contain sensitive findings and must not be committed or uploaded without explicit authorization and sanitization. Record the target's exact clean revision, supported capabilities, environment, scope and authorized boundaries. Use a redacted project alias instead of credentials or private information.
 2. Ask your reviewing agent to follow the [assessment prompt](agents/assess.md), or inspect the project yourself. Start read-only with the catalog and handbook. Do not execute target code, install target dependencies, send private source to an unapproved provider or access live customer records.
-3. Generate a blank evidence bundle using your **actual** target revision (40 or 64 lowercase hexadecimal characters) and a descriptive profile. Omit `--synthetic` for a real assessment; use it for simulations. The initializer creates no findings:
+3. Generate a blank evidence bundle using your **actual** target revision (40 or 64 lowercase hexadecimal characters) and a descriptive profile. Omit `--synthetic` for a real assessment; use it for simulations. The initializer creates no findings. From the trusted OpenReady checkout, the following example for a POSIX shell creates a fresh private directory under your home directory. Confirm that this location is outside any Git checkout and is not shared or synced; choose another approved private location if needed. On other shells, create an equivalent access-restricted directory and use its absolute path for both files.
 
    ```sh
-   python tools/new_assessment.py --repository my-project --revision YOUR_ACTUAL_COMMIT_HASH --profile "Declared product scope" > assessment-evidence.json
+   umask 077
+   assessment_dir=$(mktemp -d "$HOME/openready-assessment.XXXXXXXX")
+   python tools/new_assessment.py --repository my-project --revision YOUR_ACTUAL_COMMIT_HASH --profile "Declared product scope" > "$assessment_dir/assessment-evidence.json"
    ```
 
    Replace `YOUR_ACTUAL_COMMIT_HASH` before running. For a local Git target, read its revision and status using `git -C /path/to/target rev-parse HEAD` and `git -C /path/to/target status --short`; assessment must correspond to inspected content, not a dirty working tree mislabeled as its HEAD.
 
 4. Adjudicate the capability states and reasons. Add only actual inspectable evidence using the [evidence schema](schemas/evidence-bundle.schema.json) and [standard](docs/standard-v0.1.md). The timestamp initialized by the tool is draft creation time; set it to the actual assessment time when finalizing. Record accurate environment, locator, assertion, control version, outcome and limitations. Include the actual evidence observation time, justified validity deadline and freshness basis together; do not credit expired or undated positive evidence. A historical assessment date does not prove current readiness. Review every ownership boundary, including individual user-scoped data in single-tenant products. Positive source observations don't satisfy behavioral or operational minimum scope.
-5. Run `python tools/evaluate.py assessment-evidence.json > assessment-report.json`. Read `verdict`, `failed_blockers`, `pending_blockers`, each control state, scope and limitations. Review findings and prioritize remediation by consequences, not by maximizing the score.
+5. In the same shell, run `python tools/evaluate.py "$assessment_dir/assessment-evidence.json" > "$assessment_dir/assessment-report.json"`. If resuming later, set `assessment_dir` to the actual private directory first. Read `verdict`, `failed_blockers`, `pending_blockers`, each control state, scope and limitations. Review findings and prioritize remediation by consequences, not by maximizing the score.
 6. Plan authorized changes using Path C, then create a fresh assessment for the new revision. Re-adjudicate evidence; do not relabel old tests or remove historical failures to claim success.
 
 ## Path B — Plan a new project
 
-1. Fill out the [project brief](templates/project-brief.md): the problem, intended users, workflows, material data, scope, non-goals and failure consequences. Mark uncertain capabilities unknown.
+1. Copy the [project brief](templates/project-brief.md) into the private assessment/work directory described above and fill it out: the problem, intended users, workflows, material data, scope, non-goals and failure consequences. Mark uncertain capabilities unknown.
 2. Use the [planning/implementation prompt](agents/build.md) with the catalog, handbook and brief. Ask the agent to turn applicable controls into design requirements and verification scenarios, explaining the simplest appropriate architecture and trade-offs.
 3. Review the proposal before any implementation. Select one bounded feature or milestone as a change record (Path C).
 4. As code becomes available, use Path A to collect actual evidence. A design plan or generated test cannot prove that a control has passed. No automated project scaffolding is provided in this draft.
 
 ## Path C — Govern AI-assisted changes
 
-1. One implementing agent or developer completes the [change record](templates/change-record.md): scope, current code, proposed reuse, alternatives, data and authority risks, verification and recovery.
+1. One implementing agent or developer copies the [change record](templates/change-record.md) to access-restricted storage outside public checkouts and completes it: scope, current code, proposed reuse, alternatives, data and authority risks, verification and recovery.
 2. Approve the scoped work or ask for revision. The implementer records real actions, failures, actual diff, tests and evidence links as work progresses. Preserve activity gaps rather than inventing records.
 3. Give a separately tasked reviewer the same approved brief, exact candidate revision and diff, and original evidence. Use the [review prompt](agents/review.md). The reviewer inspects the implementation independently, examines duplicated logic and needless layers, and tests only with explicit authorization in an appropriate isolated environment.
 4. Receive a plain-language approval packet and choose approve within scope, revise or hold. Approval of implementation is not approval to release or mutate production.

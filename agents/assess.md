@@ -9,7 +9,7 @@ For each relevant control, explain the intent, inspect actual implementation and
 
 Review ownership and trust boundaries, data lifecycle, failure and recovery behavior, duplication and architectural complexity. Categorize findings by consequence. Report a prioritized, actionable remediation backlog and proposed safe verification scenarios. Use the reference evaluator on an independently adjudicated JSON bundle; do not interpret its successful execution or coverage score as release approval.
 
-Return the declared scope, applicable controls, failed and pending mandatory controls, evidence links, limitations, and a plain-language recommendation. No edits or deployments unless separately authorized.
+Keep actual assessment artifacts, reports and agent outputs in authorized private, access-restricted storage outside public or shared Git checkouts. Share findings only after explicit authorization and sanitization. Return the declared scope, applicable controls, failed and pending mandatory controls, evidence links, limitations, and a plain-language recommendation. No edits or deployments unless separately authorized.
 ```
 
 After inspection, follow [Quickstart Path A](../QUICKSTART.md#path-a--assess-an-existing-project). Record assumptions and evidence gaps.
