@@ -60,6 +60,10 @@ An assessment should show its scope, applicable controls, observed evidence, fai
 
 The experimental control catalog, JSON schemas, reference evidence evaluator, and synthetic example are defined in the [v0.1 standard](docs/standard-v0.1.md). This validates and aggregates **adjudicated evidence**, not repository code; the automated assessment CLI remains unimplemented.
 
+## Building in public: the OpenReady case study
+
+OpenReady is also a living case study in taking an AI-assisted software project from inception to evidenced release. We apply our own principles, document engineering decisions and verification, and disclose setbacks and limitations rather than equating feature count or test results with production readiness. Follow the [case study](docs/development-case-study.md), [public milestones](https://github.com/Marcoby-Dev-Ops/OpenReady/milestones) and [issues](https://github.com/Marcoby-Dev-Ops/OpenReady/issues).
+
 ## Project documents
 
 - [Foundations and philosophy](docs/foundations.md)
