@@ -81,6 +81,9 @@ class StarterToolkitTests(unittest.TestCase):
             self.assertEqual(len(bundle["evidence"]), 1)
             self.assertEqual(bundle["assessment_scope"], "verified")
             self.assertTrue(bundle["synthetic"])
+            self.assertEqual(result["evidence_freshness"], {bundle["evidence"][0]["id"]: "current"})
+            self.assertEqual(bundle["evidence"][0]["observed_at"], TIME)
+            self.assertEqual(bundle["evidence"][0]["valid_until"], TIME)
 
     def test_fixture_rejects_unexpected_execution_instead_of_claiming_evidence(self):
         unexpected = subprocess.CompletedProcess([], 1, stdout='{"variant":"bad","results":[]}', stderr="")

@@ -48,6 +48,10 @@
     "runtime_service": {
       "state": "present",
       "basis": "Fictional capability declaration: Tenant-scoped scheduled workflows and externally connected agent tools; no direct payment processing."
+    },
+    "user_scoped_data": {
+      "state": "present",
+      "basis": "Fictional declaration: records are scoped to their owners."
     }
   },
   "evidence": [
@@ -64,7 +68,10 @@
       "outcome": "fail",
       "limitations": [
         "Hypothetical adjudication only; no application, source inspection, or behavioral test was executed."
-      ]
+      ],
+      "observed_at": "2026-12-30T20:00:00Z",
+      "valid_until": "2026-12-30T20:00:00Z",
+      "freshness_basis": "Synthetic fixture; valid only at the illustrative assessment instant."
     },
     {
       "id": "simulation-2",
@@ -79,12 +86,15 @@
       "outcome": "pass",
       "limitations": [
         "Hypothetical adjudication only; no application, source inspection, or behavioral test was executed."
-      ]
+      ],
+      "observed_at": "2026-12-30T20:00:00Z",
+      "valid_until": "2026-12-30T20:00:00Z",
+      "freshness_basis": "Synthetic fixture; valid only at the illustrative assessment instant."
     },
     {
       "id": "simulation-3",
       "control_id": "GOV-002",
-      "control_version": 2,
+      "control_version": 3,
       "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
       "scope": "repository",
       "kind": "source_review",
@@ -94,7 +104,10 @@
       "outcome": "observed",
       "limitations": [
         "Hypothetical adjudication only; no application, source inspection, or behavioral test was executed."
-      ]
+      ],
+      "observed_at": "2026-12-30T20:00:00Z",
+      "valid_until": "2026-12-30T20:00:00Z",
+      "freshness_basis": "Synthetic fixture; valid only at the illustrative assessment instant."
     }
   ]
 }

@@ -33,7 +33,10 @@ def make_bundle(profile, capabilities, outcomes):
                 "locator": "fixture://simulated/" + cid,
                 "assertion": "Pre-adjudicated fictional outcome; no real code or evidence.",
                 "outcome": outcome,
-                "limitations": ["Policy test only; no detector or real project."]
+                "limitations": ["Policy test only; no detector or real project."],
+                "observed_at": TIME,
+                "valid_until": TIME,
+                "freshness_basis": "Synthetic design adjudication fixture, valid only at the assessment instant."
             }
             for cid, outcome in outcomes.items()
         ]
@@ -76,3 +79,11 @@ class ArchitecturePolicyTests(unittest.TestCase):
         for cid in ("PERF-001", "DATA-003", "OBS-001"):
             self.assertEqual(states[cid], "unverified")
         self.assertEqual(report["simulated_verdict"], "insufficient_evidence")
+
+    def test_stale_design_evidence_cannot_verify(self):
+        bundle = make_bundle("static-site", set(), {"ARCH-004": "pass"})
+        bundle["assessed_at"] = "2026-12-31T00:00:01Z"
+        report = evaluate(CATALOG, bundle)
+        row = next(r for r in report["controls"] if r["control_id"] == "ARCH-004")
+        self.assertEqual(row["state"], "unverified")
+        self.assertEqual(row["evidence_freshness"], {"ARCH-004-example": "stale"})

@@ -79,6 +79,7 @@
         "http_api",
         "authentication",
         "multi_tenant",
+        "user_scoped_data",
         "persistent_data",
         "payments",
         "async_jobs",
@@ -189,6 +190,7 @@
                     "http_api",
                     "authentication",
                     "multi_tenant",
+                    "user_scoped_data",
                     "persistent_data",
                     "payments",
                     "async_jobs",
@@ -199,6 +201,26 @@
                   ]
                 },
                 "uniqueItems": true
+              },
+              "any_of": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "http_api",
+                    "authentication",
+                    "multi_tenant",
+                    "user_scoped_data",
+                    "persistent_data",
+                    "payments",
+                    "async_jobs",
+                    "external_writes",
+                    "agentic_ai",
+                    "user_input",
+                    "runtime_service"
+                  ]
+                },
+                "uniqueItems": true,
+                "minItems": 1
               }
             },
             "required": [
