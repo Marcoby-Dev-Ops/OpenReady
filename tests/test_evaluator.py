@@ -54,7 +54,7 @@ def state(report, control):
 
 class EvaluatorTests(unittest.TestCase):
     def test_catalog_shape_and_count(self):
-        self.assertEqual(len(validate_catalog(CATALOG)), 43)
+        self.assertEqual(len(validate_catalog(CATALOG)), 50)
         self.assertEqual(sum(CATALOG["domains"].values()), 100)
 
     def test_duplicate_control_rejected(self):
@@ -79,7 +79,7 @@ class EvaluatorTests(unittest.TestCase):
         r = evaluate(CATALOG, bundle())
         self.assertEqual(r["verified_evidence_score"], 0)
         self.assertEqual(r["verdict"], "insufficient_evidence")
-        self.assertEqual(r["state_counts"], {"unverified": 43})
+        self.assertEqual(r["state_counts"], {"unverified": 50})
 
     def test_repository_cannot_establish_runtime_gate(self):
         b = fully_passed("repository")
@@ -191,6 +191,46 @@ class EvaluatorTests(unittest.TestCase):
         c["references"]["SSDF"] = "file:///etc/passwd"
         with self.assertRaises((ValueError, ValidationError)):
             validate_catalog(c)
+
+    def test_cross_product_profiles(self):
+        for slug, absent, applicable in [
+            ("commerce-service", "SEC-009", "DATA-005"),
+            ("workflow-service", "DATA-005", "SEC-009"),
+        ]:
+            with self.subTest(profile=slug):
+                b = read_json(ROOT / "examples" / f"{slug}-evidence.json")
+                r = evaluate(CATALOG, b)
+                self.assertEqual(r["verdict"], "example_only")
+                self.assertEqual(r["simulated_verdict"], "blocked")
+                self.assertEqual(state(r, "DATA-006"), "failed")
+                self.assertEqual(state(r, "REL-007"), "verified")
+                self.assertEqual(state(r, absent), "not_applicable")
+                self.assertNotEqual(state(r, applicable), "not_applicable")
+                self.assertIn("DATA-006", r["failed_blockers"])
+                self.assertIn("GOV-005", r["pending_blockers"])
+                self.assertNotEqual(state(r, "GOV-002"), "not_applicable")
+
+    def test_revised_control_rejects_old_evidence(self):
+        b = bundle("verified")
+        b["evidence"] = [evidence("SEC-005")]
+        b["evidence"][0]["control_version"] = 1
+        with self.assertRaisesRegex(ValueError, "unknown control or version"):
+            evaluate(CATALOG, b)
+
+    def test_unknown_external_write_capability_remains_unverified(self):
+        b = bundle("verified")
+        b["capabilities"]["external_writes"]["state"] = "unknown"
+        r = evaluate(CATALOG, b)
+        for control in ("REL-007", "REL-008", "GOV-002"):
+            self.assertEqual(state(r, control), "unverified")
+            self.assertIn(control, r["pending_blockers"])
+
+    def test_small_non_agent_non_payment_scope_excludes_specific_controls(self):
+        b = bundle(capability_state="absent")
+        r = evaluate(CATALOG, b)
+        for control in ("SEC-010", "DATA-006", "DATA-007", "REL-007", "REL-008", "GOV-005", "GOV-002", "DATA-005", "SEC-009"):
+            self.assertEqual(state(r, control), "not_applicable")
+        self.assertIn("DEP-005", r["pending_blockers"])
 
     def test_repeatable_report(self):
         b = fully_passed()

@@ -4,7 +4,7 @@ This is a proposed evidence protocol, not an approved public standard or a certi
 
 ## Normative assets in this draft
 
-- [Catalog](../controls/catalog.json): 43 candidate controls across ten weighted domains, with stable IDs, revision numbers, scope, requirement, expected evidence and applicability. Control mappings are **informative inspiration**, not clause-level conformance claims or endorsement.
+- [Catalog](../controls/catalog.json): 50 candidate controls across ten weighted domains, with stable IDs, revision numbers, scope, requirement, expected evidence and applicability. Control mappings are **informative inspiration**, not clause-level conformance claims or endorsement.
 - [Catalog JSON Schema](../schemas/control-catalog.schema.json) and [evidence bundle JSON Schema](../schemas/evidence-bundle.schema.json): machine-readable contracts.
 - [Reference policy evaluator](../tools/evaluate.py): validates bundle structure, cross-references and scoring; no repository access, AI, scanning, execution or production integration.
 - [Synthetic evidence example](../examples/repository-evidence.json): explicitly fictional source-only assessment. Use it to learn the report semantics, never as a real readiness claim.
@@ -14,6 +14,8 @@ This is a proposed evidence protocol, not an approved public standard or a certi
 For each defined capability record present, absent or unknown, and the basis for that declaration. A repository-discovery adapter will eventually generate candidate declarations from active source; a reviewer must confirm them. This draft uses a conjunctive applicability rule: all listed capabilities must be present. An empty list means universal. An explicitly absent prerequisite means non-applicable with the reason retained; an unknown prerequisite means unresolved unless another is absent. Evidence conflicting with a non-applicable declaration is rejected rather than silently discarded.
 
 The initial target is JavaScript/TypeScript web software. Broader applicability, profile-specific weighting and unsupported stacks need calibration; no automatic capability discovery or validated profile coverage is claimed.
+
+For a worked comparison of different product types, see [Capability-based application](capability-based-application.md). A product label is descriptive only: applicability follows declared technical capabilities, not the label. Conditional scenarios inside a control must be assessed where present, or explicitly excluded with a reason; unknown material scope remains unverified. Revised control versions require fresh adjudication against their actual requirements; do not blindly relabel historical evidence.
 
 ## Evidence levels
 
