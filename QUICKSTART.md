@@ -16,7 +16,7 @@ You can use the markdown templates and [Control Handbook](docs/control-handbook/
 
 Use a trusted, reviewed checkout of this OpenReady repository. Record its revision with `git rev-parse HEAD`; do not run untrusted target software or install its dependencies to perform this exercise. A clean checkout should include the files linked here.
 
-The reference tooling was tested with Python 3.12. Create a virtual environment and install only OpenReady's declared development dependencies:
+The reference tooling is tested with Python 3.12.16; the optional local lifecycle exercise uses Node.js 24.24.0. Create a virtual environment and install only OpenReady's declared development dependencies:
 
 ```sh
 python -m venv .venv
@@ -53,7 +53,7 @@ Missing evidence never counts as a pass. A high score cannot compensate for a fa
 
    Replace `YOUR_ACTUAL_COMMIT_HASH` before running. For a local Git target, read its revision and status using `git -C /path/to/target rev-parse HEAD` and `git -C /path/to/target status --short`; assessment must correspond to inspected content, not a dirty working tree mislabeled as its HEAD.
 
-4. Adjudicate the capability states and reasons. Add only actual inspectable evidence using the [evidence schema](schemas/evidence-bundle.schema.json) and [standard](docs/standard-v0.1.md). The timestamp initialized by the tool is draft creation time; set it to the actual assessment time when finalizing. Record accurate environment, locator, assertion, control version, outcome and limitations. Positive source observations don't satisfy behavioral or operational minimum scope.
+4. Adjudicate the capability states and reasons. Add only actual inspectable evidence using the [evidence schema](schemas/evidence-bundle.schema.json) and [standard](docs/standard-v0.1.md). The timestamp initialized by the tool is draft creation time; set it to the actual assessment time when finalizing. Record accurate environment, locator, assertion, control version, outcome and limitations. Include the actual evidence observation time, justified validity deadline and freshness basis together; do not credit expired or undated positive evidence. A historical assessment date does not prove current readiness. Review every ownership boundary, including individual user-scoped data in single-tenant products. Positive source observations don't satisfy behavioral or operational minimum scope.
 5. Run `python tools/evaluate.py assessment-evidence.json > assessment-report.json`. Read `verdict`, `failed_blockers`, `pending_blockers`, each control state, scope and limitations. Review findings and prioritize remediation by consequences, not by maximizing the score.
 6. Plan authorized changes using Path C, then create a fresh assessment for the new revision. Re-adjudicate evidence; do not relabel old tests or remove historical failures to claim success.
 

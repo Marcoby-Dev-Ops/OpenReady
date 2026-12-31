@@ -104,6 +104,9 @@ def collect(variant, assessed_at):
         # Good is a passing result only for this defined fixture, which
         # exercises its complete small transition table and authority model.
         "outcome": "fail" if failed else "pass",
+        "observed_at": assessed_at,
+        "valid_until": assessed_at,
+        "freshness_basis": "Fictional fixture timestamp; valid only at the illustrative assessment instant, not a real target observation time.",
         "limitations": [
             "Synthetic fixture only; no actual product, deployment or external provider assessed.",
             "The 64-hex source revision is the digest of the exact fixture manifest, not a Git commit.",

@@ -178,46 +178,48 @@ Route-to-policy inventory and HTTP assertions for all declared sensitive routes.
 
 ## SEC-005
 
-**Tenant and owner isolation** · Control revision 2
+**Tenant and owner isolation** · Control revision 3
 
-- **Applicability:** `multi_tenant` (all listed capabilities required)
+- **Applicability:** `multi_tenant`, `user_scoped_data` (at least one present; unknown material scope remains unresolved)
 - **Minimum evidence scope:** verified · **Blocking:** yes
 - **Informative influences:** [ASVS](https://asvs.owasp.org/)
 
 ### Requirement (catalog)
 
-Prove authorized reads and writes and denial of foreign records, guessed IDs, indirect links and derived counts across tenants and owners. Cover direct requests, background jobs, live events, caches and secondary indexes where present; exercise revocation and independent data-layer safeguards where the risk warrants them.
+Prove authorized reads and writes and denial of foreign records, guessed IDs, indirect links and derived counts across all applicable tenant and user ownership boundaries, including single-tenant multi-user products. Cover direct requests, background jobs, live events, caches and secondary indexes where present; exercise revocation and independent data-layer safeguards where the risk warrants them.
 
 ### Rationale
 
-Tenant separation protects data and actions across customers and owners, including indirect disclosure. An application can enforce a boundary on one route yet bypass it through a worker, cache, export or secondary index.
+Tenant and individual-owner separation protects data and actions across customers and users, even in a single-tenant product. An application can enforce a boundary on one route yet bypass it through a worker, cache, export or secondary index.
 
 ### Engineering principles
 
-- Tenant isolation
+- Tenant and user ownership isolation
 - Complete mediation
 - Defense in depth
 
 ### Implementation guidance
 
-- Resolve actor, tenant and resource scope from authoritative membership and ownership; carry that context across requests, workers, events and caches.
+- Resolve actor, applicable tenant, user ownership and resource scope from authoritative membership and ownership; carry that context across requests, workers, events and caches.
 - Test all reachable read/write and derived-data paths; use independent data-layer restrictions when risk warrants them, and ensure queries and cache keys cannot widen scope.
 
 ### Anti-patterns
 
 - Inferring tenant from a URL, record ID, selected tab or global session alone.
-- Filtering list pages but permitting direct ID access, aggregate counts or background tasks across tenants.
+- Filtering list pages but permitting direct ID access, aggregate counts or background tasks across tenants or individual owners.
 
 ### Verification scenarios
 
-- **Scenario:** Exercise two independent tenants and a principal with multiple memberships using direct IDs, indirect links, lists and relevant derived data.
+- **Scenario:** Exercise independent tenants where applicable and two independent user-scoped owners where applicable; exercise multiple memberships only if supported, using direct IDs, indirect links, lists and relevant derived data.
   - **Expected outcome:** Foreign reads, writes and inferred information are denied, while in-scope operations succeed.
 - **Scenario:** Revoke a membership during an active session or queued action; exercise data-layer and cache protections where applicable.
   - **Expected outcome:** Revoked authority cannot access or change foreign records; stale data is not exposed.
+- **Scenario:** A single-tenant product exposes individual user-scoped records; attempt to retrieve or mutate another owner’s record and infer derived counts.
+  - **Expected outcome:** The control applies even without multiple tenants; unauthorized paths fail. Unknown ownership scope remains unverified, not excluded.
 
 ### Expected evidence (catalog)
 
-Positive and negative tests with independent principals and a principal with multiple memberships; inventory applicable access paths, prove no foreign disclosure or mutation and document any independent data-layer enforcement and limitations.
+Positive and negative tests with independent principals across every applicable tenant and user ownership boundary; exercise multiple memberships if supported. Inventory direct and indirect access paths, prove no foreign disclosure or mutation, and document independent data-layer safeguards and limitations.
 
 ## SEC-006
 

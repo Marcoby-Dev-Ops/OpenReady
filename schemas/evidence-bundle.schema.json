@@ -266,6 +266,28 @@
             "basis"
           ],
           "additionalProperties": false
+        },
+        "user_scoped_data": {
+          "type": "object",
+          "properties": {
+            "state": {
+              "enum": [
+                "present",
+                "absent",
+                "unknown"
+              ]
+            },
+            "basis": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            }
+          },
+          "required": [
+            "state",
+            "basis"
+          ],
+          "additionalProperties": false
         }
       },
       "required": [
@@ -348,6 +370,19 @@
               "minLength": 1,
               "pattern": "\\S"
             }
+          },
+          "observed_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "valid_until": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "freshness_basis": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
           }
         },
         "required": [
@@ -363,7 +398,21 @@
           "outcome",
           "limitations"
         ],
-        "additionalProperties": false
+        "additionalProperties": false,
+        "dependentRequired": {
+          "observed_at": [
+            "valid_until",
+            "freshness_basis"
+          ],
+          "valid_until": [
+            "observed_at",
+            "freshness_basis"
+          ],
+          "freshness_basis": [
+            "observed_at",
+            "valid_until"
+          ]
+        }
       }
     }
   },

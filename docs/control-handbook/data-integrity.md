@@ -92,7 +92,7 @@ Migration and schema comparison logs plus before/after synthetic records.
 
 ## DATA-003
 
-**Verified recovery** · Control revision 2
+**Verified recovery** · Control revision 3
 
 - **Applicability:** `persistent_data` (all listed capabilities required)
 - **Minimum evidence scope:** operational · **Blocking:** yes
@@ -115,7 +115,7 @@ Backups represent the possibility of recovery, not recovery itself. Restore succ
 ### Implementation guidance
 
 - Define backup scope, dependencies, retention and acceptable recovery objectives; obtain explicit authorization before restoring real material.
-- Restore into an isolated environment, verify record and artifact identities, access policy, linked files and recovery time; account for absent material without exposing payloads.
+- Restore into an approved disposable, isolated environment, never into production for a test; verify record and artifact identities, access policy, linked files and recovery time; account for absent material without exposing payloads.
 
 ### Anti-patterns
 
@@ -128,10 +128,12 @@ Backups represent the possibility of recovery, not recovery itself. Restore succ
   - **Expected outcome:** Before/after identity or integrity checks, access checks and recovery duration are documented; missing material is explicitly accounted for.
 - **Scenario:** Inspect restored relationships and permitted access using scoped low-risk checks.
   - **Expected outcome:** The restored data is consistent and retains intended ownership; limitations prevent unsupported recovery claims.
+- **Scenario:** Review a proposed rehearsal whose destination is the production environment.
+  - **Expected outcome:** Deny the rehearsal before execution; a live restore is not an acceptable test. Use an authorized isolated environment.
 
 ### Expected evidence (catalog)
 
-Authorized restore record, before/after comparison using scoped counts and identities or integrity checks, access checks on restored data and documented missing material, recovery duration and limitations.
+Authorized restore record in a disposable, isolated environment (never restore into production for a test), before/after comparison using scoped counts and identities or integrity checks, access checks on restored data and documented missing material, recovery duration and limitations.
 
 ## DATA-004
 

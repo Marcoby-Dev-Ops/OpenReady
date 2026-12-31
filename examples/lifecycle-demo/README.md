@@ -50,7 +50,7 @@ python tools/evaluate.py bad-evidence.json > bad-report.json
 python tools/evaluate.py good-evidence.json > good-report.json
 ```
 
-Each evidence revision is a canonical SHA-256 digest of that variant's source, shared check and reproduction helper, not a Git commit. The assertion includes the exact failing case names and a transcript digest. The test stdout is inspectable by running the explicit Node command above; retain authorized redacted test output if needed. The timestamp defaults to collection time; fixed timestamps in unit tests are solely for deterministic synthetic results.
+Each evidence revision is a canonical SHA-256 digest of that variant's source, shared check and reproduction helper, not a Git commit. The assertion includes the exact failing case names and a transcript digest. The test stdout is inspectable by running the explicit Node command above; retain authorized redacted test output if needed. The timestamp defaults to collection time. An explicit fixed timestamp represents the illustrative assessment instant, not a real target observation time. The synthetic observation and validity deadline equal that instant for deterministic fixture reports, with an explicit freshness basis; using the same bundle at a later assessment time cannot verify current behavior.
 
 | Outcome | Known-bad | Known-good |
 | --- | --- | --- |

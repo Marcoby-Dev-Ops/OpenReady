@@ -15,9 +15,9 @@ Use alongside the [catalog](../controls/catalog.json), [Control Handbook](../doc
 
 ## Per-control findings
 
-| Control ID / version | Applicability and basis | Evidence locator / exact assertion | Outcome and limitation | Risk / remediation |
-| --- | --- | --- | --- | --- |
-| | | | | |
+| Control ID / version | Applicability and basis | Evidence locator / exact assertion | Observation / valid until / freshness basis | Outcome and limitation | Risk / remediation |
+| --- | --- | --- | --- | --- | --- |
+| | | | | | |
 
 Distinguish source observations, suitable verified evidence, confirmed failure, missing or inconclusive evidence and reasoned non-applicability. Use actual inspectable artifacts; no model assertion or hypothetical scenario is a pass. Do not disclose raw credentials or private records.
 
@@ -25,7 +25,7 @@ Distinguish source observations, suitable verified evidence, confirmed failure, 
 
 - Catalog digest / evidence bundle digest (from report):
 - Authorized commands or check categories, real results, redacted locators:
-- Artifact provenance and version match:
+- Artifact provenance, version match, observation time and justified freshness windows:
 - Conflicting/stale evidence and disposition:
 - Activity or error trace gaps:
 - Reference evaluator result and pending/failed mandatory controls:
