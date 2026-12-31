@@ -8,7 +8,7 @@ These examples are entirely synthetic, not descriptions or assessments of specif
 
 | Capability | Subscription commerce service | Governed workflow automation service |
 | --- | --- | --- |
-| HTTP API, authentication, multiple tenants, persistent data | Present | Present |
+| HTTP API, authentication, multiple tenants, user-scoped data, persistent data | Present | Present |
 | User input, runtime service, background jobs, external writes | Present | Present |
 | Direct payment processing | Present | Absent |
 | Agentic AI | Absent | Present |
@@ -19,7 +19,7 @@ These examples are entirely synthetic, not descriptions or assessments of specif
 | Shared applicable controls | 45 | 45 |
 | Not applicable | 3 | 2 |
 
-The three agent-specific controls (SEC-009, REL-006, GOV-004) apply only to the workflow profile. The two payment-specific controls (DATA-004, DATA-005) apply only to the commerce profile. GOV-002 applies to both because each performs consequential external actions; routine actions can use bounded standing authorization rather than per-action human approval. Unknown capabilities remain unresolved; they are not treated as absent.
+The three agent-specific controls (SEC-009, REL-006, GOV-004) apply only to the workflow profile. The two payment-specific controls (DATA-004, DATA-005) apply only to the commerce profile. GOV-002 applies to both because each performs consequential external actions; routine actions can use bounded standing authorization rather than per-action human approval; a reviewed risk matrix must require explicit informed approval for the highest-risk permitted actions, or establish that high-risk actions are prohibited and actually denied. Unknown capabilities remain unresolved; they are not treated as absent.
 
 ## Same guarantee, different scenario
 
@@ -53,6 +53,19 @@ Both input bundles explicitly simulate the same failed lifecycle control (DATA-0
 
 ## Revisions and limitations
 
-The draft now has 50 controls. Seven new controls (SEC-010, DATA-006, DATA-007, REL-007, REL-008, DEP-005, GOV-005) and seven strengthened controls (SEC-005, SEC-008, DATA-003, REL-001, REL-004, ARCH-003, GOV-002) address portable engineering guarantees. Revised controls increment their individual version; old evidence must be re-adjudicated, not automatically accepted. The draft framework version, domain weights, schemas and evaluator logic are unchanged. Historical coverage scores are not directly comparable after the catalog changes.
+The draft now has 50 controls. Seven new controls (SEC-010, DATA-006, DATA-007, REL-007, REL-008, DEP-005, GOV-005) and seven strengthened controls (SEC-005, SEC-008, DATA-003, REL-001, REL-004, ARCH-003, GOV-002) address portable engineering guarantees. Revised controls increment their individual version; old evidence must be re-adjudicated, not automatically accepted. The draft framework version and domain weights are unchanged. Independent review tightened SEC-005, DATA-003 and GOV-002 again (version 3), added user ownership applicability, actionable version diagnostics and explicit freshness fields/adjudication. Existing example evidence is synthetic and has been re-adjudicated; older real evidence must be independently reviewed. Historical coverage scores are not directly comparable after the catalog changes.
 
-Capability declarations are manual for now. The existing conjunctive capability model is intentionally simple; complex applicability, finer-grained profiles, severity calibration, automated discovery and real detection benchmarks remain future work. Product-specific acceptance criteria can strengthen the baseline without being imposed on unrelated products.
+Capability declarations are manual for now. The capability model supports required prerequisites and alternative material boundaries; any unknown material alternative keeps the control unverified. Complex applicability, finer-grained profiles, severity calibration, automated discovery and real detection benchmarks remain future work. Product-specific acceptance criteria can strengthen the baseline without being imposed on unrelated products.
+
+
+## Independent review calibration cases (proposed, not executed)
+
+These cases guide evidence adjudication, rather than pretending the reference evaluator can inspect a target or authenticate the assessor.
+
+| Control | Known bad | Known good | Ambiguous / incomplete |
+| --- | --- | --- | --- |
+| GOV-002 v3 | An action inventory includes consequential high-risk actions but the policy declares all actions pre-authorized, with no independent risk review. Adjudicate fail. | A reviewed matrix binds explicit approval to high-risk actions and tests changed-content, revocation, replay and denial; bounded routine grants have negative scope tests. Adjudicate pass only after suitable verified behavior. | A product claims no high-risk actions, with no inventory or denial evidence. Unverified, never pass. |
+| SEC-005 v3 | A single-tenant product with individual owner-scoped resources leaks an item through guessed IDs. Applicable and failed. | Independent principals cannot cross either applicable owner or tenant boundary; all applicable paths and multiple memberships are tested where supported. | Multi-tenant or owner scope is unknown, or only source is inspected. No verified result. |
+| DATA-003 v3 | Restore test is conducted directly in production. Adjudicate fail. | Authorized isolated rehearsal using approved backup material compares identity, scope, associated artifacts and recovery objectives. | Backup existence without an authorized isolated rehearsal is not verified recovery. |
+
+An approved validity window is relative to the actual observation and assessment times. Eight-month-old evidence with an expired window remains visible as stale; stale positive evidence contributes no coverage, and historical failures are not erased. The evaluator tests these state transitions; this does not establish detection accuracy or validate the semantic risk classification.

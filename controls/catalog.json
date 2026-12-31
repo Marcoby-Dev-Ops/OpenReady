@@ -16,6 +16,7 @@
     "http_api",
     "authentication",
     "multi_tenant",
+    "user_scoped_data",
     "persistent_data",
     "payments",
     "async_jobs",
@@ -111,19 +112,21 @@
     },
     {
       "id": "SEC-005",
-      "version": 2,
+      "version": 3,
       "domain": "security",
       "title": "Tenant and owner isolation",
       "severity": "critical",
       "blocking": true,
       "applies_when": {
-        "all_of": [
-          "multi_tenant"
+        "all_of": [],
+        "any_of": [
+          "multi_tenant",
+          "user_scoped_data"
         ]
       },
       "minimum_scope": "verified",
-      "requirement": "Prove authorized reads and writes and denial of foreign records, guessed IDs, indirect links and derived counts across tenants and owners. Cover direct requests, background jobs, live events, caches and secondary indexes where present; exercise revocation and independent data-layer safeguards where the risk warrants them.",
-      "expected_evidence": "Positive and negative tests with independent principals and a principal with multiple memberships; inventory applicable access paths, prove no foreign disclosure or mutation and document any independent data-layer enforcement and limitations.",
+      "requirement": "Prove authorized reads and writes and denial of foreign records, guessed IDs, indirect links and derived counts across all applicable tenant and user ownership boundaries, including single-tenant multi-user products. Cover direct requests, background jobs, live events, caches and secondary indexes where present; exercise revocation and independent data-layer safeguards where the risk warrants them.",
+      "expected_evidence": "Positive and negative tests with independent principals across every applicable tenant and user ownership boundary; exercise multiple memberships if supported. Inventory direct and indirect access paths, prove no foreign disclosure or mutation, and document independent data-layer safeguards and limitations.",
       "inspired_by": [
         "ASVS"
       ]
@@ -267,7 +270,7 @@
     },
     {
       "id": "DATA-003",
-      "version": 2,
+      "version": 3,
       "domain": "data_integrity",
       "title": "Verified recovery",
       "severity": "critical",
@@ -279,7 +282,7 @@
       },
       "minimum_scope": "operational",
       "requirement": "Rehearse recovery from actual approved backup material in an isolated environment; compare scoped records and associated artifacts, verify ownership and retained links, account for missing items, and document recovery time and data-loss limits.",
-      "expected_evidence": "Authorized restore record, before/after comparison using scoped counts and identities or integrity checks, access checks on restored data and documented missing material, recovery duration and limitations.",
+      "expected_evidence": "Authorized restore record in a disposable, isolated environment (never restore into production for a test), before/after comparison using scoped counts and identities or integrity checks, access checks on restored data and documented missing material, recovery duration and limitations.",
       "inspired_by": [
         "SRE"
       ]
@@ -895,7 +898,7 @@
     },
     {
       "id": "GOV-002",
-      "version": 2,
+      "version": 3,
       "domain": "governance",
       "title": "Informed approval for consequential actions",
       "severity": "critical",
@@ -906,8 +909,8 @@
         ]
       },
       "minimum_scope": "verified",
-      "requirement": "Classify consequential external actions by risk and define who or what may authorize each. Bind authorization to the action, destination, material content, account, scope and consequences; recheck authority at dispatch and reject modified, expired or revoked authority. Require explicit informed approval where policy requires it; bounded standing authorization may cover routine permitted actions.",
-      "expected_evidence": "Risk/authority matrix and executable allowed, denied, changed-input, revoked-authority and replay scenarios for applicable manual approvals or standing grants. Prove ordinary pre-authorized workflows need not prompt humans and cannot exceed their bounds.",
+      "requirement": "Inventory externally consequential action types; independently review their risk classification and who or what may authorize each. The highest-risk permitted class requires explicit informed approval; if high-risk actions are prohibited, demonstrate their denial and justify the classification. Only routine, bounded actions may use standing authorization. Bind authorization to the exact action, destination, material content, account, scope and consequences; recheck at dispatch and reject modified, expired or revoked authority.",
+      "expected_evidence": "Reviewed action inventory and risk/authority matrix covering both permitted and prohibited actions, with explicit approval for the highest-risk permitted class or verified denial of high-risk actions where genuinely unsupported. Exercise allowed, denied, changed-input, revoked-authority and replay scenarios. Prove routine standing grants cannot authorize higher-risk actions or exceed their bounds.",
       "inspired_by": [
         "OWASP-AGENT",
         "AI-RMF"
