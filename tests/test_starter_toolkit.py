@@ -1,5 +1,6 @@
 import importlib.util
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -24,6 +25,11 @@ SPEC.loader.exec_module(DEMO)
 
 
 class StarterToolkitTests(unittest.TestCase):
+    def test_project_brief_lists_every_catalog_capability_once(self):
+        brief = (ROOT / "templates" / "project-brief.md").read_text(encoding="utf-8")
+        table_caps = re.findall(r"^\| ([a-z_]+) \| unknown \|", brief, flags=re.MULTILINE)
+        self.assertCountEqual(table_caps, CATALOG["capabilities"])
+
     def test_blank_bundle_is_valid_unknown_and_never_verified(self):
         bundle = new_bundle(CATALOG, **ARGS)
         self.assertFalse(bundle["synthetic"])

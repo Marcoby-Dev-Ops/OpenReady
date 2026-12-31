@@ -22,6 +22,7 @@ For each capability, choose present, absent or unknown and state why. Confirm ag
 | http_api | unknown | |
 | authentication | unknown | |
 | multi_tenant | unknown | |
+| user_scoped_data | unknown | |
 | persistent_data | unknown | |
 | payments | unknown | |
 | async_jobs | unknown | |
