@@ -15,8 +15,8 @@ These examples are entirely synthetic, not descriptions or assessments of specif
 
 | Result | Commerce | Workflow automation |
 | --- | ---: | ---: |
-| Applicable controls | 47 | 48 |
-| Shared applicable controls | 45 | 45 |
+| Applicable controls | 53 | 54 |
+| Shared applicable controls | 51 | 51 |
 | Not applicable | 3 | 2 |
 
 The three agent-specific controls (SEC-009, REL-006, GOV-004) apply only to the workflow profile. The two payment-specific controls (DATA-004, DATA-005) apply only to the commerce profile. GOV-002 applies to both because each performs consequential external actions; routine actions can use bounded standing authorization rather than per-action human approval. Unknown capabilities remain unresolved; they are not treated as absent.
@@ -53,6 +53,8 @@ Both input bundles explicitly simulate the same failed lifecycle control (DATA-0
 
 ## Revisions and limitations
 
-The draft now has 50 controls. Seven new controls (SEC-010, DATA-006, DATA-007, REL-007, REL-008, DEP-005, GOV-005) and seven strengthened controls (SEC-005, SEC-008, DATA-003, REL-001, REL-004, ARCH-003, GOV-002) address portable engineering guarantees. Revised controls increment their individual version; old evidence must be re-adjudicated, not automatically accepted. The draft framework version, domain weights, schemas and evaluator logic are unchanged. Historical coverage scores are not directly comparable after the catalog changes.
+The capability-based refinement expanded the earlier draft to 50 controls. Seven new controls (SEC-010, DATA-006, DATA-007, REL-007, REL-008, DEP-005, GOV-005) and seven strengthened controls (SEC-005, SEC-008, DATA-003, REL-001, REL-004, ARCH-003, GOV-002) address portable engineering guarantees. Revised controls increment their individual version; old evidence must be re-adjudicated, not automatically accepted. The draft framework version, domain weights, schemas and evaluator logic are unchanged. Historical coverage scores are not directly comparable after the catalog changes.
+
+The architecture and dependency refinement subsequently adds six universal controls (ARCH-004 through ARCH-008 and MAIN-004), bringing the draft to 56. All six apply to both synthetic profiles; architectural choices and complexity are assessed relative to product capabilities, not stack preferences. See [architecture and infrastructure decision guide](architecture-and-infrastructure.md).
 
 Capability declarations are manual for now. The existing conjunctive capability model is intentionally simple; complex applicability, finer-grained profiles, severity calibration, automated discovery and real detection benchmarks remain future work. Product-specific acceptance criteria can strengthen the baseline without being imposed on unrelated products.

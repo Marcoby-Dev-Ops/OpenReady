@@ -1075,6 +1075,181 @@
       ]
     },
     {
+      "control_id": "ARCH-004",
+      "control_version": 1,
+      "control_sha256": "177ad6c9acad2baa3994618de23d6423b33eebb2293af3e1525c4bf310a46372",
+      "rationale": "A technology choice is a means to a product outcome, not an architectural virtue. Familiar, supported tools with sufficient capabilities can minimize learning and operational cost; an unfamiliar or specialized stack can be equally appropriate when evidence supports it.",
+      "principles": [
+        "Fitness for purpose",
+        "Technology neutrality",
+        "Lifecycle stewardship",
+        "Reversibility"
+      ],
+      "implementation_guidance": [
+        "Establish the functional, security, compatibility, cost, support and operating constraints before selecting a stack; distinguish facts from assumptions and planned capacity from measured demand.",
+        "For materially different runtimes, databases or frameworks, identify the capability requiring them, owner, dependencies, simpler viable alternatives, and migration or exit consequences. Retaining a suitable existing stack is a legitimate decision.",
+        "Review actual manifests, build targets, deployment configuration and consumers; scale the documentation to the decision. A short rationale can suffice for a tiny library or static site."
+      ],
+      "anti_patterns": [
+        "Mandating a particular language, framework, database, cloud or container engine without a requirement.",
+        "Choosing a new technology because an agent prefers it, or assuming an established stack is obsolete without evaluating support and risk."
+      ],
+      "verification_scenarios": [
+        {
+          "scenario": "Compare a static publication project with a transaction-heavy application that chooses a different technology stack.",
+          "expected_outcome": "Both may satisfy the requirement with different stacks when actual usage and constraints justify their choices."
+        },
+        {
+          "scenario": "A product adds a second database or runtime despite an existing one meeting all documented requirements; inspect consumers and the decision record.",
+          "expected_outcome": "A demonstrated unjustified material choice is a finding; an unverified support or alternative claim is unresolved, not a proven deficiency."
+        },
+        {
+          "scenario": "Review a small existing application whose rationale is brief but linked to genuine constraints.",
+          "expected_outcome": "Documentation depth is proportional; absence of a lengthy architecture document is not itself a failure."
+        }
+      ]
+    },
+    {
+      "control_id": "ARCH-005",
+      "control_version": 1,
+      "control_sha256": "4592006da19b0997179bde1c062d4bc06c1949a291008b3f32d0ec7341b4d347",
+      "rationale": "A modular monolith packaged in containers is not the same as a microservice architecture. Distribution can improve isolation or independent scaling, but introduces network failure, consistency, coordination and operational burden. The simplest design satisfying the actual requirements should prevail, not a universal service count.",
+      "principles": [
+        "Simplicity",
+        "Least sufficient complexity",
+        "Independent change and isolation where justified",
+        "Evolutionary architecture"
+      ],
+      "implementation_guidance": [
+        "Assess static deployments, single-process applications, modular monoliths, workers and distributed services on the same basis: required capabilities, trust/failure isolation, release cadence, workload and resources.",
+        "Before splitting a service or adding a queue, orchestrator or host, identify the concrete constraint and compare an in-process module, worker, managed service or other simpler option; record cost, failure modes, ownership and recovery implications.",
+        "Inspect deployment manifests, data ownership and release dependencies to distinguish claimed independence from actual shared lifecycle. Preserve a modular monolith when independent services deliver no demonstrated benefit."
+      ],
+      "anti_patterns": [
+        "Requiring microservices, Kubernetes or containers for production readiness, or penalizing necessary distribution.",
+        "Introducing separate services that add network hops and coordinated releases without a justified boundary; assuming shared state alone proves an architectural defect."
+      ],
+      "verification_scenarios": [
+        {
+          "scenario": "Assess a containerized modular monolith and an event-processing system with separately deployed workers.",
+          "expected_outcome": "Either topology can satisfy the control when the topology and trade-offs fit the requirements."
+        },
+        {
+          "scenario": "Inspect services that are always released together, use the same authoritative data and claim independent deployability.",
+          "expected_outcome": "Trace actual dependencies and release constraints. Contradiction or unnecessary cost supported by evidence is a finding; shared data alone is not conclusive."
+        },
+        {
+          "scenario": "A team claims capacity or isolation as the reason for distribution, but supplies no workload or boundary evidence.",
+          "expected_outcome": "Record the unsupported claim and what would resolve it; do not manufacture a pass, fail or runtime guarantee."
+        }
+      ]
+    },
+    {
+      "control_id": "ARCH-006",
+      "control_version": 1,
+      "control_sha256": "e32834a8e4610917b8b836a5569bc9ce2913e43e879ad2fcba9993a67e65e670",
+      "rationale": "Maintainability depends on whether developers and agents can understand and change a responsibility without unintended impact elsewhere. Small files can still be tangled, large cohesive files can be legitimate, and adding abstractions or services is not inherently a remedy.",
+      "principles": [
+        "Cohesion",
+        "Separation of concerns",
+        "Explicit dependencies",
+        "Change economy"
+      ],
+      "implementation_guidance": [
+        "Trace entry points, dependency direction, callers and ownership before adding or extracting modules. Prefer coherent boundaries that contain change; keep critical policy ownership aligned with ARCH-003.",
+        "Measure source size, fan-in/fan-out, cycles or duplicated paths with the revision, language, exclusions and method recorded. Inspect representative paths to determine whether an actual maintenance or correctness risk exists.",
+        "For a proposed extraction, state the responsibility, contract, existing callers, behavior retained, tests and complexity removed or added. Avoid a rewrite or deletion solely to improve a metric."
+      ],
+      "anti_patterns": [
+        "Declaring all files above a fixed line count defective or treating a low file count as proof of simplicity.",
+        "Creating wrappers, interfaces, layers or parallel paths merely to appear modular; sharing unrelated logic in a common utility that spreads change across domains."
+      ],
+      "verification_scenarios": [
+        {
+          "scenario": "Inspect a large generated or cohesive parser and a smaller cyclic set of hand-written business modules.",
+          "expected_outcome": "Size alone does not adjudicate either; dependency and responsibility traces establish whether a material maintenance defect exists."
+        },
+        {
+          "scenario": "Trace a representative feature change that touches multiple unrelated modules or duplicate active workflows.",
+          "expected_outcome": "Show the concrete coupling or competing responsibilities and consequence before recording a finding."
+        },
+        {
+          "scenario": "An automated graph flags a cycle but generated imports or dynamic resolution have not been investigated.",
+          "expected_outcome": "Record the signal and uncertainty, not an unsupported failure or passing claim."
+        }
+      ]
+    },
+    {
+      "control_id": "ARCH-007",
+      "control_version": 1,
+      "control_sha256": "e0d1204f46b9f0d15b29bececf795e2056a515e4f2201f8c7318d02e41d21736",
+      "rationale": "Architectural intent becomes unreliable when decisions live only in chats, obsolete diagrams or agent memory. Recording why a decision was made, its constraints and its implementation makes future changes reviewable without prescribing a particular documentation system or demanding bureaucracy for small changes.",
+      "principles": [
+        "Accountable decisions",
+        "Living documentation",
+        "Traceability",
+        "Explicit exceptions"
+      ],
+      "implementation_guidance": [
+        "Use concise architecture decision records or an equivalent durable record for consequential choices; include the owner, context, alternatives, constraints, decision, implications and what would trigger reevaluation.",
+        "Before approving a material topology, technology, ownership or infrastructure change, explain the consequences to the responsible owner in accessible language and link the decision to the candidate.",
+        "During assessment compare the latest accepted record with actual source, manifests and deployed configuration where separately authorized. Distinguish proposed or superseded designs from active implementation."
+      ],
+      "anti_patterns": [
+        "Treating a historical diagram, prompt or roadmap as proof of the active architecture.",
+        "Allowing undocumented consequential changes or demanding formal ADRs for every trivial edit; treating missing evidence as proof that a particular design is wrong."
+      ],
+      "verification_scenarios": [
+        {
+          "scenario": "Compare an accepted single-source-of-truth design with active implementation paths and any current exceptions.",
+          "expected_outcome": "Material discrepancies are identified with source references or a justified and owned exception; uncertain coverage remains unverified."
+        },
+        {
+          "scenario": "Review a simple project with a concise design note rather than a formal ADR directory.",
+          "expected_outcome": "A suitable durable and reviewable record may satisfy the requirement; no document count or format is mandated."
+        },
+        {
+          "scenario": "An old diagram describes a service no longer reachable, while current code and a superseding decision show its removal.",
+          "expected_outcome": "The superseded record is not counted as active drift when clearly identified and consistent with current evidence."
+        }
+      ]
+    },
+    {
+      "control_id": "ARCH-008",
+      "control_version": 1,
+      "control_sha256": "dea19d3d9261709f49373b45933c953bf6575e64cb9c1d3c994fc0647145e9ad",
+      "rationale": "An architecture is only useful if its owner can operate and recover it within the supported workload and budget. A small project may need little infrastructure; a high-consequence project may need expensive safeguards. Neither future growth aspirations nor a current small user count prove capacity or justify premature distribution.",
+      "principles": [
+        "Right-sized capacity",
+        "Operational sustainability",
+        "Evidence before scaling",
+        "Evolutionary planning"
+      ],
+      "implementation_guidance": [
+        "Declare current and intended workload, acceptable downtime/data loss where relevant, latency and resource constraints, operating budget and who maintains each material dependency. For a small library or static project, document its limited operational obligations.",
+        "Identify likely saturation and failure boundaries; document a proportionate scaling path or why one is not needed and the measurements or triggers that would change the decision.",
+        "Use PERF-001 and PERF-002 for measured workload and resource-limit behavior, DEP-003 and DATA-003 for recovery where applicable, and OBS-001 for live monitoring; a repository-level design pass does not establish their runtime outcomes."
+      ],
+      "anti_patterns": [
+        "Claiming unlimited scalability from using containers, managed services or microservices; treating forecast traffic as a measured bottleneck.",
+        "Ignoring operator time, service costs, backups or dependency failures when comparing designs, or requiring high-availability infrastructure for every low-consequence project."
+      ],
+      "verification_scenarios": [
+        {
+          "scenario": "Compare a small static site with a high-volume processing service and their respective operating needs.",
+          "expected_outcome": "Each can pass the design requirement with proportionate documented obligations and bounded assumptions; capacity proof is separate."
+        },
+        {
+          "scenario": "A service adds expensive infrastructure to address a suspected bottleneck without identifying the constrained resource or budget.",
+          "expected_outcome": "Record the unsupported rationale and proposed measurement; confirmed mismatch with constraints is a finding, not a guess about future demand."
+        },
+        {
+          "scenario": "Review a documented scale-up plan without an authorized load test.",
+          "expected_outcome": "Adjudicate the design record separately; actual performance and scalability remain unverified where measurement is missing."
+        }
+      ]
+    },
+    {
       "control_id": "OBS-001",
       "control_version": 1,
       "control_sha256": "6eddd9cf0ddeea2d79e390e7e0312d222ff91e18a15d8c2b5d60dc4e769b8872",
@@ -1303,6 +1478,41 @@
         {
           "scenario": "Inspect a proposed new abstraction or replacement and its callers.",
           "expected_outcome": "Rationale, scope and superseded paths are identifiable; unresolved complexity is tracked rather than hidden."
+        }
+      ]
+    },
+    {
+      "control_id": "MAIN-004",
+      "control_version": 1,
+      "control_sha256": "31fed71a54437687d4ba0f918303e4b960aaace584cafcc034d07a8dae57741b",
+      "rationale": "Every added dependency or parallel path creates maintenance, upgrade, security and operating obligations. Reuse can reduce code and work, but not every external package is unnecessary and removing a live dependency can harm users. Evidence of actual use, benefit and compatibility matters more than package count.",
+      "principles": [
+        "Reuse before reinvention",
+        "Minimal necessary dependencies",
+        "Lifecycle stewardship",
+        "Safe retirement"
+      ],
+      "implementation_guidance": [
+        "Before adopting a package, framework or integration, trace the need and check existing capabilities, supported alternatives, lifecycle implications and consumers.",
+        "Check manifests, imports, runtime configuration, build and plugin entry points before calling a dependency unused. Account for dynamic loading, test-only and transitive uses; record unclassified candidates and planned checks.",
+        "Use SEC-002 for vulnerability disposition and MAIN-002 for reproducible resolution; this control addresses necessity, not vulnerability or version-pin proof. Retire superseded paths in scoped reviewed changes only after dependencies and behavior are understood."
+      ],
+      "anti_patterns": [
+        "Equating many direct or transitive dependencies with poor architecture, or treating no dependencies as inherently best.",
+        "Adding another utility or integration without investigating the maintained equivalent; deleting apparently unused code or packages on the basis of a simple text search alone."
+      ],
+      "verification_scenarios": [
+        {
+          "scenario": "A small project has many transitive dependencies but uses a well-supported compiler or framework necessary for its documented build.",
+          "expected_outcome": "No failure follows from count alone; review direct dependency purpose and relevant maintenance obligations."
+        },
+        {
+          "scenario": "Two active libraries perform the same function and both impose material maintenance cost; trace consumers and compare reasons for retaining them.",
+          "expected_outcome": "An evidenced avoidable redundancy is a finding; distinct compatibility or capability requirements may justify both."
+        },
+        {
+          "scenario": "A dependency has no static importer but may be dynamically configured.",
+          "expected_outcome": "Keep reachability unresolved until configuration/runtime consumers are investigated; do not mark unused or remove it automatically."
         }
       ]
     },

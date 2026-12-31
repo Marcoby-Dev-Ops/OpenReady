@@ -4,14 +4,14 @@ This is a proposed evidence protocol, not an approved public standard or a certi
 
 ## Normative assets in this draft
 
-- [Catalog](../controls/catalog.json): 50 candidate controls across ten weighted domains, with stable IDs, revision numbers, scope, requirement, expected evidence and applicability. Control mappings are **informative inspiration**, not clause-level conformance claims or endorsement.
+- [Catalog](../controls/catalog.json): 56 candidate controls across ten weighted domains, with stable IDs, revision numbers, scope, requirement, expected evidence and applicability. Control mappings are **informative inspiration**, not clause-level conformance claims or endorsement.
 - [Catalog JSON Schema](../schemas/control-catalog.schema.json) and [evidence bundle JSON Schema](../schemas/evidence-bundle.schema.json): machine-readable contracts.
 - [Reference policy evaluator](../tools/evaluate.py): validates bundle structure, cross-references and scoring; no repository access, AI, scanning, execution or production integration.
 - [Synthetic evidence example](../examples/repository-evidence.json): explicitly fictional source-only assessment. Use it to learn the report semantics, never as a real readiness claim.
 
 ## Informative companion guidance
 
-The [Control Handbook](control-handbook/README.md) explains rationale, principles, implementation choices, anti-patterns and example verification scenarios for every control. Its [structured guidance](../controls/guidance.json) is bound to each catalog control version and definition; it does not alter the authoritative catalog, scoring, evidence requirements or release decisions. See the [founder review and development trace guide](control-handbook/founder-review.md) for reviewable AI-assisted development.
+The [Control Handbook](control-handbook/README.md) explains rationale, principles, implementation choices, anti-patterns and example verification scenarios for every control. Its [structured guidance](../controls/guidance.json) is bound to each catalog control version and definition; it does not alter the authoritative catalog, scoring, evidence requirements or release decisions. See the [architecture and infrastructure decision guide](architecture-and-infrastructure.md) for technology-neutral Build and Assess guidance, and the [founder review and development trace guide](control-handbook/founder-review.md) for reviewable AI-assisted development.
 
 For practical use, follow the [Starter Toolkit](../QUICKSTART.md). The blank-bundle initializer creates unknown capabilities and no evidence; only the existing reference evaluator applies the policy.
 

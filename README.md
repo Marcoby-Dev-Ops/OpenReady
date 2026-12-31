@@ -56,6 +56,7 @@ The experimental control catalog, JSON schemas, reference evidence evaluator, an
 ## Project documents
 
 - [Framework outline](docs/framework.md)
+- [Architecture and infrastructure decision guide](docs/architecture-and-infrastructure.md)
 - [Draft v0.1 standard](docs/standard-v0.1.md)
 - [Development roadmap](docs/roadmap.md)
 - [Engineering lessons](docs/engineering-lessons.md)
