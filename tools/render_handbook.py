@@ -98,12 +98,18 @@ def validate_guidance(catalog, handbook):
 
 
 def section(control, entry, references):
-    requirements = ", ".join(f'`{x}`' for x in control["applies_when"]["all_of"]) or "Universal"
+    rule = control["applies_when"]
+    requirements = []
+    if rule["all_of"]:
+        requirements.append(", ".join(f'`{x}`' for x in rule["all_of"]) + " (all listed capabilities required)")
+    if rule.get("any_of"):
+        requirements.append(", ".join(f'`{x}`' for x in rule["any_of"]) + " (at least one present; unknown material scope remains unresolved)")
+    applicability = "; ".join(requirements) or "Universal"
     inspiration = ", ".join(f"[{name}]({references[name]})" for name in control["inspired_by"])
     lines = [
         f'## {control["id"]}', "",
         f'**{control["title"]}** · Control revision {control["version"]}', "",
-        f'- **Applicability:** {requirements}' + (" (all listed capabilities required)" if control["applies_when"]["all_of"] else ""),
+        f'- **Applicability:** {applicability}',
         f'- **Minimum evidence scope:** {control["minimum_scope"]} · **Blocking:** {"yes" if control["blocking"] else "no"}',
         f"- **Informative influences:** {inspiration}", "",
         "### Requirement (catalog)", "", control["requirement"], "",

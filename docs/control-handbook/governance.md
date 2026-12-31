@@ -49,7 +49,7 @@ Versioned scope, control applicability and release decision policy.
 
 ## GOV-002
 
-**Informed approval for consequential actions** · Control revision 2
+**Informed approval for consequential actions** · Control revision 3
 
 - **Applicability:** `external_writes` (all listed capabilities required)
 - **Minimum evidence scope:** verified · **Blocking:** yes
@@ -57,7 +57,7 @@ Versioned scope, control applicability and release decision policy.
 
 ### Requirement (catalog)
 
-Classify consequential external actions by risk and define who or what may authorize each. Bind authorization to the action, destination, material content, account, scope and consequences; recheck authority at dispatch and reject modified, expired or revoked authority. Require explicit informed approval where policy requires it; bounded standing authorization may cover routine permitted actions.
+Inventory externally consequential action types; independently review their risk classification and who or what may authorize each. The highest-risk permitted class requires explicit informed approval; if high-risk actions are prohibited, demonstrate their denial and justify the classification. Only routine, bounded actions may use standing authorization. Bind authorization to the exact action, destination, material content, account, scope and consequences; recheck at dispatch and reject modified, expired or revoked authority.
 
 ### Rationale
 
@@ -71,24 +71,27 @@ An approval is permission for a particular material action, not an unrestricted 
 
 ### Implementation guidance
 
-- Classify actions by risk; define bounded standing authority for routine approved work and fresh explicit informed approval for actions policy requires.
+- Inventory consequential external action types and independently review a risk/authority matrix. Require explicit informed approval for the highest-risk permitted class, or prove high-risk actions are genuinely prohibited and denied; bounded standing authority covers only routine approved work.
 - Bind authority to immutable material action details, destination, account, scope and likely consequences; verify validity at dispatch and record an accountable receipt or uncertainty.
 
 ### Anti-patterns
 
 - Asking for approval with only a tool name or generic 'continue' message.
 - Reusing authorization after changing material content, destination or account; requiring a human click for every routine bounded action without risk justification.
+- Declaring every action pre-authorized without risk classification, or claiming high-risk actions do not exist without an inventory and denial proof.
 
 ### Verification scenarios
 
-- **Scenario:** Exercise allowed and denied actions, including routine standing authorization and explicit approval where required.
+- **Scenario:** Exercise allowed and denied actions, including routine bounded standing authorization and explicit informed approval for the highest-risk permitted class.
   - **Expected outcome:** Only authorized actions dispatch within their declared limits; a founder can understand the decision without inspecting implementation.
 - **Scenario:** Change material inputs, revoke authority or replay an already consumed action authorization.
   - **Expected outcome:** Stale or mismatched authority is refused; unintended duplicate effects do not occur.
+- **Scenario:** A policy grants standing authorization for all external actions, including high-risk actions, or claims high-risk actions are unsupported without denial evidence.
+  - **Expected outcome:** The former is failed; the latter remains unverified until independently reviewed inventory and verified denial establish the claimed boundary.
 
 ### Expected evidence (catalog)
 
-Risk/authority matrix and executable allowed, denied, changed-input, revoked-authority and replay scenarios for applicable manual approvals or standing grants. Prove ordinary pre-authorized workflows need not prompt humans and cannot exceed their bounds.
+Reviewed action inventory and risk/authority matrix covering both permitted and prohibited actions, with explicit approval for the highest-risk permitted class or verified denial of high-risk actions where genuinely unsupported. Exercise allowed, denied, changed-input, revoked-authority and replay scenarios. Prove routine standing grants cannot authorize higher-risk actions or exceed their bounds.
 
 ## GOV-003
 

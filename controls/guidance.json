@@ -119,30 +119,34 @@
     },
     {
       "control_id": "SEC-005",
-      "control_version": 2,
-      "control_sha256": "e150f86c8ebd46d8954cb345debeeb4366ee99ad1f845a77cd09eebe5b1888b2",
-      "rationale": "Tenant separation protects data and actions across customers and owners, including indirect disclosure. An application can enforce a boundary on one route yet bypass it through a worker, cache, export or secondary index.",
+      "control_version": 3,
+      "control_sha256": "bc9c1ea58c94e77ef333eda0c28701f2d96804f7ac07e5652ce9705545ddcaa7",
+      "rationale": "Tenant and individual-owner separation protects data and actions across customers and users, even in a single-tenant product. An application can enforce a boundary on one route yet bypass it through a worker, cache, export or secondary index.",
       "principles": [
-        "Tenant isolation",
+        "Tenant and user ownership isolation",
         "Complete mediation",
         "Defense in depth"
       ],
       "implementation_guidance": [
-        "Resolve actor, tenant and resource scope from authoritative membership and ownership; carry that context across requests, workers, events and caches.",
+        "Resolve actor, applicable tenant, user ownership and resource scope from authoritative membership and ownership; carry that context across requests, workers, events and caches.",
         "Test all reachable read/write and derived-data paths; use independent data-layer restrictions when risk warrants them, and ensure queries and cache keys cannot widen scope."
       ],
       "anti_patterns": [
         "Inferring tenant from a URL, record ID, selected tab or global session alone.",
-        "Filtering list pages but permitting direct ID access, aggregate counts or background tasks across tenants."
+        "Filtering list pages but permitting direct ID access, aggregate counts or background tasks across tenants or individual owners."
       ],
       "verification_scenarios": [
         {
-          "scenario": "Exercise two independent tenants and a principal with multiple memberships using direct IDs, indirect links, lists and relevant derived data.",
+          "scenario": "Exercise independent tenants where applicable and two independent user-scoped owners where applicable; exercise multiple memberships only if supported, using direct IDs, indirect links, lists and relevant derived data.",
           "expected_outcome": "Foreign reads, writes and inferred information are denied, while in-scope operations succeed."
         },
         {
           "scenario": "Revoke a membership during an active session or queued action; exercise data-layer and cache protections where applicable.",
           "expected_outcome": "Revoked authority cannot access or change foreign records; stale data is not exposed."
+        },
+        {
+          "scenario": "A single-tenant product exposes individual user-scoped records; attempt to retrieve or mutate another owner’s record and infer derived counts.",
+          "expected_outcome": "The control applies even without multiple tenants; unauthorized paths fail. Unknown ownership scope remains unverified, not excluded."
         }
       ]
     },
@@ -351,8 +355,8 @@
     },
     {
       "control_id": "DATA-003",
-      "control_version": 2,
-      "control_sha256": "bc03c4099a4024323a2a4ecfd15d99b61b01ba551c658c1d39959616e6e20323",
+      "control_version": 3,
+      "control_sha256": "ac67ec80d6e7189d11297c62b0b6adcb1feeaa0939e825a261e1d84d4227d3e2",
       "rationale": "Backups represent the possibility of recovery, not recovery itself. Restore success depends on valid material, linked artifacts, access boundaries and known time and data-loss limits.",
       "principles": [
         "Recoverability",
@@ -361,7 +365,7 @@
       ],
       "implementation_guidance": [
         "Define backup scope, dependencies, retention and acceptable recovery objectives; obtain explicit authorization before restoring real material.",
-        "Restore into an isolated environment, verify record and artifact identities, access policy, linked files and recovery time; account for absent material without exposing payloads."
+        "Restore into an approved disposable, isolated environment, never into production for a test; verify record and artifact identities, access policy, linked files and recovery time; account for absent material without exposing payloads."
       ],
       "anti_patterns": [
         "Reporting backup job success as proof that recovery works.",
@@ -375,6 +379,10 @@
         {
           "scenario": "Inspect restored relationships and permitted access using scoped low-risk checks.",
           "expected_outcome": "The restored data is consistent and retains intended ownership; limitations prevent unsupported recovery claims."
+        },
+        {
+          "scenario": "Review a proposed rehearsal whose destination is the production environment.",
+          "expected_outcome": "Deny the rehearsal before execution; a live restore is not an acceptable test. Use an authorized isolated environment."
         }
       ]
     },
@@ -1337,8 +1345,8 @@
     },
     {
       "control_id": "GOV-002",
-      "control_version": 2,
-      "control_sha256": "b4a51d7f4e2a704066c3fa47d01181a4ab504b7690a59d16c69ecdb9d454326b",
+      "control_version": 3,
+      "control_sha256": "7e8b2a53eab27d5c79745a3d706b115925ad14d681536e500028c483e812584d",
       "rationale": "An approval is permission for a particular material action, not an unrestricted delegation to perform related work. In an unattended system stale or ambiguous authority can cause consequential changes the owner never intended.",
       "principles": [
         "Informed authorization",
@@ -1346,21 +1354,26 @@
         "Recheck authority at dispatch"
       ],
       "implementation_guidance": [
-        "Classify actions by risk; define bounded standing authority for routine approved work and fresh explicit informed approval for actions policy requires.",
+        "Inventory consequential external action types and independently review a risk/authority matrix. Require explicit informed approval for the highest-risk permitted class, or prove high-risk actions are genuinely prohibited and denied; bounded standing authority covers only routine approved work.",
         "Bind authority to immutable material action details, destination, account, scope and likely consequences; verify validity at dispatch and record an accountable receipt or uncertainty."
       ],
       "anti_patterns": [
         "Asking for approval with only a tool name or generic 'continue' message.",
-        "Reusing authorization after changing material content, destination or account; requiring a human click for every routine bounded action without risk justification."
+        "Reusing authorization after changing material content, destination or account; requiring a human click for every routine bounded action without risk justification.",
+        "Declaring every action pre-authorized without risk classification, or claiming high-risk actions do not exist without an inventory and denial proof."
       ],
       "verification_scenarios": [
         {
-          "scenario": "Exercise allowed and denied actions, including routine standing authorization and explicit approval where required.",
+          "scenario": "Exercise allowed and denied actions, including routine bounded standing authorization and explicit informed approval for the highest-risk permitted class.",
           "expected_outcome": "Only authorized actions dispatch within their declared limits; a founder can understand the decision without inspecting implementation."
         },
         {
           "scenario": "Change material inputs, revoke authority or replay an already consumed action authorization.",
           "expected_outcome": "Stale or mismatched authority is refused; unintended duplicate effects do not occur."
+        },
+        {
+          "scenario": "A policy grants standing authorization for all external actions, including high-risk actions, or claims high-risk actions are unsupported without denial evidence.",
+          "expected_outcome": "The former is failed; the latter remains unverified until independently reviewed inventory and verified denial establish the claimed boundary."
         }
       ]
     },

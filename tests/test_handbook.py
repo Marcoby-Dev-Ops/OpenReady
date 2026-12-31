@@ -65,6 +65,12 @@ class HandbookTests(unittest.TestCase):
     def test_founder_guide_is_present(self):
         self.assertTrue((HANDBOOK / "founder-review.md").is_file())
 
+    def test_alternative_ownership_scope_is_not_rendered_universal(self):
+        page = render_pages(CAT, GUIDE)["security.md"]
+        section = page.split("## SEC-005\n", 1)[1].split("\n## SEC-006", 1)[0]
+        self.assertIn("`multi_tenant`, `user_scoped_data` (at least one present; unknown material scope remains unresolved)", section)
+        self.assertNotIn("**Applicability:** Universal", section)
+
 
 if __name__ == "__main__":
     unittest.main()
