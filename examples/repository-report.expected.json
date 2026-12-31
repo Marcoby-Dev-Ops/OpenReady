@@ -1,0 +1,20 @@
+{
+  "framework_version": "0.1.0-draft",
+  "assessment_scope": "repository",
+  "synthetic": true,
+  "verdict": "example_only",
+  "simulated_verdict": "blocked",
+  "verified_evidence_score": 2.0,
+  "state_counts": {
+    "verified": 1,
+    "failed": 1,
+    "observed": 1,
+    "unverified": 35,
+    "not_applicable": 12
+  },
+  "failed_blockers": [
+    "SEC-001"
+  ],
+  "catalog_sha256": "92494ebc9118c0a5cada87676a2b97b4f094ce9e55b740610e6e9f117af745af",
+  "evidence_bundle_sha256": "122ffa6f7795051c6116c5cdef8f060681c073fece1277d5dd9ecb03e0ed2758"
+}

@@ -1,6 +1,8 @@
 # Roadmap (draft)
 
-## 0.1 — Standard and baseline
+Track implementation in the [public GitHub milestones](https://github.com/Marcoby-Dev-Ops/OpenReady/milestones) and [issues](https://github.com/Marcoby-Dev-Ops/OpenReady/issues). Dates are intentionally unset: completion is evidence-backed acceptance, not a count of closed issues. The [living development case study](development-case-study.md) records each milestone's decisions, proof and limitations.
+
+## [0.1 — Standard and baseline](https://github.com/Marcoby-Dev-Ops/OpenReady/milestone/1)
 
 - Define scope, evidence schema, control schema, applicability rules, severity, mandatory gates and maturity model.
 - Extract about 30–50 candidate controls from engineering lessons. Map to established public frameworks and define expected evidence.
@@ -8,7 +10,7 @@
 - Calibrate the draft against sanitized or synthetic reproductions of historical engineering defects and known-good examples; keep private code and customer details private.
 - Verify publication readiness and reference versions before versioned releases. Keep all public development surfaces, including Git history, branches, tags, issues, pull requests and release artifacts, free of private project data and references.
 
-## 0.2 — Executable repository assessment
+## [0.2 — Executable repository assessment](https://github.com/Marcoby-Dev-Ops/OpenReady/milestone/2)
 
 - TypeScript CLI; read-only local directory or GitHub repository input pinned to a commit.
 - Detect stack, active surfaces, dependencies, build/CI configuration and applicable control profiles.
@@ -16,20 +18,20 @@
 - Normalize evidence, enforce blocker rules, distinguish partial/unverified states and emit JSON/Markdown.
 - No code execution in repository-only mode. No required API key for deterministic checks.
 
-## 0.3 — AI-assisted review
+## [0.3 — AI-assisted review](https://github.com/Marcoby-Dev-Ops/OpenReady/milestone/3)
 
 - Model-agnostic optional reviewers for architecture, authorization, business logic, data integrity and reliability.
 - Treat model proposals as hypotheses; demand source references and record confidence and limitations.
 - Detect prompt injection, redact sensitive content and honor explicit provider authorization.
 
-## 0.4 — Verified assessment
+## [0.4 — Verified assessment](https://github.com/Marcoby-Dev-Ops/OpenReady/milestone/4)
 
 - Disposable, hardened runner with resource, credential and network isolation.
 - Build/test adapters; negative, concurrency and recovery test patterns.
 - Evaluate detection rate, false positives, coverage and repeatability using sanitized fixtures.
 - Separate verified behavior from source inspection; no production access without explicit authorization.
 
-## 0.5 — Distribution
+## [0.5 — Distribution](https://github.com/Marcoby-Dev-Ops/OpenReady/milestone/5)
 
 - GitHub Action, CI gates and commit-bound result badges with scope, date and framework version.
 - Public contribution/security disclosure process and versioned rule changes.
