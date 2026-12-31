@@ -77,3 +77,11 @@ OpenReady's baseline is an offline reference evaluator, not a deployed SaaS appl
 ## Next entries
 
 Update this record at material project decisions or milestone reviews. Record blocked and insufficient-evidence outcomes; do not silently rewrite history to erase a failed check.
+
+## Entry 002 — Freeze scope and establish a reference verification gate
+
+**Date:** December 31, 2026 (Pacific time). **Decision:** [v0.1 acceptance issue #7](https://github.com/Marcoby-Dev-Ops/OpenReady/issues/7). Following review of the candidate controls, restrict v0.1 changes to security/correctness, evidence policy, reproducible verification, and documentation/usability necessary for acceptance. Establish the CI gate under [#2](https://github.com/Marcoby-Dev-Ops/OpenReady/issues/2) before integrating the pending capability, handbook, starter and architecture PRs.
+
+**Rationale:** A local test count is not independent, commit-bound CI evidence. Review also identified scope and policy defects: approvals must not be satisfied by an empty policy; ownership isolation must not depend solely on multitenancy; superseded and stale evidence require explicit treatment; restore-test boundaries must be stated. The final integrated repository-scope baseline must disclose operational gates as unverified, not imply production readiness.
+
+**Verification design:** [Reference verification](reference-verification.md) reproduces the synthetic report twice, checks versioned expectations and hashes, validates the catalog, fails on failing or skipped tests, and preserves revision-bound artifacts. Hosted success, deliberate hosted failure and the enforced merge gate remain necessary acceptance evidence; this entry does not claim them in advance.
