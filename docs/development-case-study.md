@@ -1,0 +1,79 @@
+# OpenReady: a living build-in-public case study
+
+## Purpose
+
+OpenReady is both an open-source production-readiness framework and a public experiment in applying its own principles. The aim is to make the path from idea to trustworthy software reproducible and understandable, including trade-offs, mistakes, negative results and the evidence that justifies decisions. This is not a claim that the project already meets its own production-readiness criteria.
+
+Track the work in [milestones](https://github.com/Marcoby-Dev-Ops/OpenReady/milestones) and [issues](https://github.com/Marcoby-Dev-Ops/OpenReady/issues). The initial case-study work is tracked in [#1](https://github.com/Marcoby-Dev-Ops/OpenReady/issues/1).
+
+## How we will work
+
+1. **State intent and scope.** Open an issue with the outcome, applicability, risks, exclusions and measurable acceptance criteria. Avoid expanding scope without recording a decision.
+2. **Design before consequential changes.** Record architectural decisions and alternatives in the issue or a versioned decision record. For security boundaries, explicitly describe what must be denied or fail closed.
+3. **Implement in a reviewable change.** Use a branch and PR; connect changes to the issue. Prefer established tools and deterministic rules, with AI assistance clearly constrained to its authorized role.
+4. **Prove behavior.** Bind test and inspection evidence to the exact revision and environment. For defect fixes or critical gates, reproduce the defect or failing condition first where feasible, then show the fix and negative regression. Record skipped, failed, or inconclusive checks honestly.
+5. **Review and accept.** Compare evidence to acceptance criteria, record risk and gaps, and obtain accountable approval at the appropriate boundary. Passing unit tests, closed issues and high coverage are not proof of operational readiness.
+6. **Publish and learn.** Record the accepted milestone, changes, limitations, remaining unverified gates and follow-up issues. Keep public evidence sanitized and non-sensitive; no third-party confidential material belongs in this repository.
+
+### Evidence record for consequential changes
+
+Use this structure in an issue, PR, decision record or milestone acceptance document:
+
+- **Intent:** linked issue; intended outcome and scope.
+- **Decision:** alternatives, rationale, constraints and authorization.
+- **Revision and environment:** exact tested commit, tool versions, environment and evidence scope.
+- **Verification:** commands or inspectable artifacts, expected assertions, observed outcomes, failed/negative tests and limitations.
+- **Decision/outcome:** accepted, blocked or insufficient evidence; accountable reviewer where required.
+- **Follow-up:** unresolved issues, applicability decisions and stale evidence.
+
+Not every minor text edit needs a formal decision record. Match the process to risk and implementation scope.
+
+## Entry 001 — Establish the public baseline
+
+**Date:** December 30, 2026 (Pacific time). **Baseline:** [`550c895ec73df2f2e76991b1f2c4969cb17ef9c7`](https://github.com/Marcoby-Dev-Ops/OpenReady/commit/550c895ec73df2f2e76991b1f2c4969cb17ef9c7).
+
+**Decision:** Begin public development with a fresh, independently usable, Apache-2.0-licensed draft repository instead of inheriting development history. Use issues, PRs, milestone acceptance and public documentation for subsequent engineering work. This is an experimental reference policy, not a versioned or certified release.
+
+### Actual baseline evidence
+
+The public baseline contains the draft standard, 43 candidate controls, JSON schemas, Python evidence evaluator, synthetic evidence example and a test suite. The source revision was fetched file by file from GitHub; all tracked files matched the recorded blob identifiers. Independent local verification was run in a disposable directory using Linux x86_64, Python 3.12.16 and jsonschema 4.26.0:
+
+```sh
+python tools/evaluate.py --validate-catalog
+python -m unittest discover -s tests -v
+python tools/evaluate.py examples/repository-evidence.json
+```
+
+| Check | Observed result | What it establishes |
+|---|---|---|
+| Catalog validation | Exit 0; 43 controls; version `0.1.0-draft` | The catalog passes current reference validation, not that controls are calibrated. |
+| Reference unit tests | Exit 0; 23/23 passed | Specified evaluator behaviors on test input, not scanner or operational accuracy. |
+| Synthetic report | Exit 0; `example_only`, simulated verdict `blocked`, 2.5 verified-evidence coverage score | The fictional report distinguishes simulation from actual readiness and retains a seeded blocker. |
+| Synthetic evidence counts | 1 verified, 1 failed, 1 observed, 30 unverified, 10 not applicable | The evaluator distinguishes evidence states; no actual target was scanned. |
+
+For independent reproduction, the canonical JSON digests in the example report were:
+
+- Catalog SHA-256: `5d43302f1cc7207361b28091690d03f4ab435866a9651f221927ef10306e386e`
+- Evidence bundle SHA-256: `b2773bbbf5e6d53f5dc8ccf425f54ef878fdbdf1cec12e7d2fbed18d889ab9ad`
+
+The example uses fictional evidence and an explicitly synthetic revision; the test run itself applies to the public baseline revision above. The score belongs to the example, **not OpenReady's own maturity or security posture**.
+
+### Capability and evidence gaps
+
+| Capability | Baseline position | Next action |
+|---|---|---|
+| Reference evaluator and schema validation | Local execution observed as above; scoped tests, no CI evidence | [#2](https://github.com/Marcoby-Dev-Ops/OpenReady/issues/2), [#5](https://github.com/Marcoby-Dev-Ops/OpenReady/issues/5) |
+| Draft control library | 43 candidate controls structurally validated; applicability and external mappings are not calibrated | [#3](https://github.com/Marcoby-Dev-Ops/OpenReady/issues/3), [#4](https://github.com/Marcoby-Dev-Ops/OpenReady/issues/4) |
+| Contribution/disclosure and release governance | Public project and license established; reproducible workflow and policy are not yet demonstrated | [#6](https://github.com/Marcoby-Dev-Ops/OpenReady/issues/6) |
+| Automated repository assessment | Not implemented | [v0.2](https://github.com/Marcoby-Dev-Ops/OpenReady/milestone/2) |
+| AI-assisted review | Not implemented | [v0.3](https://github.com/Marcoby-Dev-Ops/OpenReady/milestone/3) |
+| Isolated target execution and operational verification | Not implemented; no target runtime or live service assessment performed | [v0.4](https://github.com/Marcoby-Dev-Ops/OpenReady/milestone/4) |
+| Distribution and adoption | No versioned release or reusable action | [v0.5](https://github.com/Marcoby-Dev-Ops/OpenReady/milestone/5) |
+
+OpenReady's baseline is an offline reference evaluator, not a deployed SaaS application. Payment, multitenant and service-specific controls must not be assumed applicable without the capability they govern; formal self-assessment and applicability review remain open. No independent scanner accuracy, full self-assessment, CI result, production maturity level or certification is asserted.
+
+**Acceptance status:** public development baseline established; v0.1 milestone not accepted. See [#7](https://github.com/Marcoby-Dev-Ops/OpenReady/issues/7) for evidence-backed acceptance.
+
+## Next entries
+
+Update this record at material project decisions or milestone reviews. Record blocked and insufficient-evidence outcomes; do not silently rewrite history to erase a failed check.
