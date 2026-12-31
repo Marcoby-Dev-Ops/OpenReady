@@ -32,6 +32,17 @@ The first executable release focuses on assessing repositories. Build mode is a 
 7. Read-only by default. Treat repository content as untrusted. Never execute a repository or install its dependencies outside an explicitly authorized, isolated runner.
 8. Let users run the standard and reference tools independently of any proprietary product or platform.
 
+## Foundations and philosophy
+
+OpenReady makes proven software engineering practices accessible, measurable and actionable in the age of AI-assisted development. Our approach rests on four pillars:
+
+- **Established industry knowledge:** draw on NIST SSDF, OWASP ASVS and SAMM, OpenSSF Scorecard, SRE, DORA and AI risk and security guidance.
+- **Engineering fundamentals:** least privilege, defense in depth, simplicity, separation of concerns, data integrity, idempotency and recoverability.
+- **Evidence-driven engineering:** verify outcomes, test failure paths, record uncertainty and enforce mandatory release gates.
+- **Responsible AI-assisted development:** use AI to accelerate discovery and implementation without replacing deterministic policy, independent verification or human accountability.
+
+Read [Foundations and philosophy](docs/foundations.md) for the reasoning behind the framework, its current external influences, additional references under consideration and how inspiration becomes a measurable control. These references inform OpenReady's draft; they do not establish formal compliance or endorsement.
+
 ## Proposed experience
 
 ```sh
@@ -51,6 +62,7 @@ The experimental control catalog, JSON schemas, reference evidence evaluator, an
 
 ## Project documents
 
+- [Foundations and philosophy](docs/foundations.md)
 - [Framework outline](docs/framework.md)
 - [Draft v0.1 standard](docs/standard-v0.1.md)
 - [Development roadmap](docs/roadmap.md)
