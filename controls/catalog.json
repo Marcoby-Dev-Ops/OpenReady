@@ -1,7 +1,7 @@
 {
   "version": "0.1.0-draft",
   "domains": {
-    "security": 20,
+    "security": 21,
     "data_integrity": 15,
     "reliability": 15,
     "testing": 10,
