@@ -1,0 +1,52 @@
+[
+  {
+    "mutation": "blocker_noncompensation",
+    "original": "    if failed:\n",
+    "replacement": "    if False:\n",
+    "test": "test_high_score_does_not_override_blocker",
+    "baseline_exit": 0,
+    "mutant_exit": 1,
+    "detected_assertion_failure": true,
+    "failure": "AssertionError: 'eligible_for_level_3_review' != 'blocked'"
+  },
+  {
+    "mutation": "synthetic_guard",
+    "original": "\"verdict\": \"example_only\" if bundle[\"synthetic\"] else verdict,",
+    "replacement": "\"verdict\": verdict,",
+    "test": "test_synthetic_never_earns_actual_eligibility",
+    "baseline_exit": 0,
+    "mutant_exit": 1,
+    "detected_assertion_failure": true,
+    "failure": "AssertionError: 'eligible_for_level_3_review' != 'example_only'"
+  },
+  {
+    "mutation": "freshness",
+    "original": "return \"stale\" if assessed_at > valid_until else \"current\"",
+    "replacement": "return \"current\"",
+    "test": "test_stale_pass_does_not_verify_and_fresh_pass_can",
+    "baseline_exit": 0,
+    "mutant_exit": 1,
+    "detected_assertion_failure": true,
+    "failure": "AssertionError: 'verified' != 'unverified'"
+  },
+  {
+    "mutation": "unknown_capability",
+    "original": "elif applicable == \"unresolved\":",
+    "replacement": "elif False:",
+    "test": "test_unresolved_capability_cannot_pass",
+    "baseline_exit": 0,
+    "mutant_exit": 1,
+    "detected_assertion_failure": true,
+    "failure": "AssertionError: 'verified' != 'unverified'"
+  },
+  {
+    "mutation": "exact_revision",
+    "original": "if e[\"revision\"] != bundle[\"subject\"][\"revision\"]:",
+    "replacement": "if False:",
+    "test": "test_revision_mismatch_rejected",
+    "baseline_exit": 0,
+    "mutant_exit": 1,
+    "detected_assertion_failure": true,
+    "failure": "AssertionError: ValueError not raised"
+  }
+]
