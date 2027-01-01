@@ -14,6 +14,10 @@ OpenReady grew out of our experience building internal software projects. We cre
 
 The framework draws on practical engineering concepts such as tenant authorization, payment idempotency, durable execution, negative testing, migration rehearsal, verified restoration, scheduled-job parity and truthful completion. Public examples use sanitized or synthetic fixtures, not customer data or private repository content.
 
+## Get started
+
+Use the [Starter Toolkit](QUICKSTART.md) to assess an existing project, plan a new project or govern AI-assisted changes. The [worked lifecycle exercise](examples/lifecycle-demo/README.md) demonstrates a real failing/passing synthetic test and an evidence-backed review. No automated target scanner or builder is included.
+
 ## Two modes
 
 - **Assess:** point the framework at an existing repository and produce a scoped, evidence-backed readiness report and remediation plan.
