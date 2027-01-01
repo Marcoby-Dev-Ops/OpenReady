@@ -1,3 +1,4 @@
+import copy
 import importlib.util
 import json
 import re
@@ -90,6 +91,27 @@ class StarterToolkitTests(unittest.TestCase):
             self.assertEqual(result["evidence_freshness"], {bundle["evidence"][0]["id"]: "current"})
             self.assertEqual(bundle["evidence"][0]["observed_at"], TIME)
             self.assertEqual(bundle["evidence"][0]["valid_until"], TIME)
+
+    @unittest.skipUnless(shutil.which("node"), "Node.js required for executable fixture")
+    def test_fixture_rejects_shifted_expectation_with_same_result_status(self):
+        bad = subprocess.run(["node", str(DEMO.HERE / "check.mjs"), "bad"], capture_output=True, text=True)
+        transcript = json.loads(bad.stdout)
+        row = next(row for row in transcript["results"] if not row["passed"])
+        row["expected"] = {"state": "arbitrary-other-state", "version": 999}
+        self.assertFalse(row["passed"])
+        tampered = subprocess.CompletedProcess([], 1, stdout=json.dumps(transcript), stderr="")
+        with patch.object(DEMO.subprocess, "run", return_value=tampered):
+            with self.assertRaisesRegex(ValueError, "ground-truth expectation changed"):
+                DEMO.collect("bad", TIME)
+
+    @unittest.skipUnless(shutil.which("node"), "Node.js required for executable fixture")
+    def test_fixture_rejects_changed_control_version(self):
+        changed = copy.deepcopy(CATALOG)
+        next(row for row in changed["controls"] if row["id"] == "DATA-006")["version"] += 1
+        with patch.object(DEMO, "read_json", return_value=changed):
+            with self.assertRaisesRegex(ValueError, "fixture control version changed"):
+                DEMO.collect("good", TIME)
+        self.assertEqual(DEMO.collect("good", TIME)["evidence"][0]["control_version"], 1)
 
     def test_fixture_rejects_unexpected_execution_instead_of_claiming_evidence(self):
         unexpected = subprocess.CompletedProcess([], 1, stdout='{"variant":"bad","results":[]}', stderr="")

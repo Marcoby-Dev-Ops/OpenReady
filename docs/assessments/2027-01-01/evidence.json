@@ -1,0 +1,257 @@
+{
+  "framework_version": "0.1.0-draft",
+  "subject": {
+    "repository": "Marcoby-Dev-Ops/OpenReady",
+    "revision": "ff7ff587fc067a9613fb61c1ef59e6a7bc18bc85"
+  },
+  "assessment_scope": "repository",
+  "assessed_at": "2027-01-01T18:02:07Z",
+  "synthetic": false,
+  "profile_label": "Offline reference policy and first-party tooling; repository scope",
+  "capabilities": {
+    "http_api": {
+      "state": "absent",
+      "basis": "Source review: tools/evaluate.py, tools/new_assessment.py, tools/render_handbook.py and tools/verify_reference.py use local CLI entry points; no application listener or routes."
+    },
+    "authentication": {
+      "state": "absent",
+      "basis": "Offline CLI runs under the caller OS identity; no application accounts or session lifecycle, see tools/evaluate.py and tools/new_assessment.py. GitHub contributor authentication is outside the application scope."
+    },
+    "multi_tenant": {
+      "state": "absent",
+      "basis": "No tenant store or application tenant routing in the offline CLI, see tools/evaluate.py."
+    },
+    "user_scoped_data": {
+      "state": "absent",
+      "basis": "Caller-supplied files and stdout, no application-managed individual ownership or multi-user access paths. Local OS permissions and publisher-controlled artifacts are not proven by this exclusion."
+    },
+    "persistent_data": {
+      "state": "absent",
+      "basis": "No authoritative application database, managed record lifecycle or migrations. Caller-provided evidence/report files, generated handbook files, and temp synthetic fixture records do not form a managed application datastore."
+    },
+    "payments": {
+      "state": "absent",
+      "basis": "No billing, payment or entitlement integration in reviewed entry points."
+    },
+    "async_jobs": {
+      "state": "absent",
+      "basis": "CLI executes synchronously; repository push/PR CI is development automation, not an application scheduled job."
+    },
+    "external_writes": {
+      "state": "absent",
+      "basis": "Evaluator and initializer read local inputs and print output; handbook/verification tools write local artifacts. No consequential target/provider mutation; CI uploads its own test artifacts and is reviewed as development infrastructure."
+    },
+    "agentic_ai": {
+      "state": "absent",
+      "basis": "No model calls, agent execution or provider connection in tools/evaluate.py or other executable entry points; agent prompt markdown is informative."
+    },
+    "user_input": {
+      "state": "present",
+      "basis": "CLI parses user-supplied evidence JSON, command arguments and local path inputs."
+    },
+    "runtime_service": {
+      "state": "absent",
+      "basis": "No deployed application service, worker or operational endpoint in the reference policy and first-party tools; hosted CI runs finite checks."
+    }
+  },
+  "evidence": [
+    {
+      "id": "TEST-001-source-01",
+      "control_id": "TEST-001",
+      "control_version": 1,
+      "revision": "ff7ff587fc067a9613fb61c1ef59e6a7bc18bc85",
+      "scope": "repository",
+      "kind": "source_review",
+      "environment": "Read-only inspection of all 64 exact integrated Git blobs, Linux x86_64 disposable workspace; hosted GitHub ruleset metadata where noted.",
+      "locator": "docs/reference-verification.md; QUICKSTART.md; requirements-dev.txt; .github/workflows/reference.yml",
+      "assertion": "One documented first-party verification command with Python 3.12.16, Node 24.24.0, pinned dependencies, setup steps and express boundary against target execution.",
+      "outcome": "pass",
+      "limitations": [
+        "Source inspection only; actual local and hosted check outcomes are separately documented, not credited as runtime evidence in this bundle."
+      ],
+      "observed_at": "2027-01-01T18:02:07Z",
+      "valid_until": "2027-01-01T18:02:07Z",
+      "freshness_basis": "Historical point-in-time assessment of this exact source and observed repository configuration; re-adjudicate for a later decision."
+    },
+    {
+      "id": "DEP-002-source-01",
+      "control_id": "DEP-002",
+      "control_version": 1,
+      "revision": "ff7ff587fc067a9613fb61c1ef59e6a7bc18bc85",
+      "scope": "repository",
+      "kind": "source_review",
+      "environment": "Read-only inspection of all 64 exact integrated Git blobs, Linux x86_64 disposable workspace; hosted GitHub ruleset metadata where noted.",
+      "locator": ".github/workflows/reference.yml; docs/community-governance.md; docs/reference-verification.md; https://github.com/Marcoby-Dev-Ops/OpenReady/rules/31000477",
+      "assertion": "Version-controlled release review process and mandatory Reference policy job, pinned actions, read-only contents permissions, current-base ruleset and no bypass; independent reviews are procedural.",
+      "outcome": "pass",
+      "limitations": [
+        "No promoted release artifact, deployment or rollback is demonstrated; no formal GitHub reviewer count."
+      ],
+      "observed_at": "2027-01-01T18:02:07Z",
+      "valid_until": "2027-01-01T18:02:07Z",
+      "freshness_basis": "Historical point-in-time assessment of this exact source and observed repository configuration; re-adjudicate for a later decision."
+    },
+    {
+      "id": "ARCH-001-source-01",
+      "control_id": "ARCH-001",
+      "control_version": 1,
+      "revision": "ff7ff587fc067a9613fb61c1ef59e6a7bc18bc85",
+      "scope": "repository",
+      "kind": "source_review",
+      "environment": "Read-only inspection of all 64 exact integrated Git blobs, Linux x86_64 disposable workspace; hosted GitHub ruleset metadata where noted.",
+      "locator": "tools/evaluate.py:237; tools/new_assessment.py:36; tools/render_handbook.py:173; tools/verify_reference.py:52; examples/lifecycle-demo/reproduce.py:122; examples/lifecycle-demo/check.mjs; .github/workflows/reference.yml; README.md",
+      "assertion": "Reviewed executable entry points: evaluator, initializer, handbook renderer, first-party reference check, synthetic lifecycle reproduction and Node check; workflow invokes first-party verification. Fixture variants, tests, markdown prompts and proposed scanner interfaces are not deployed target capabilities. Dependency map: evaluator reads catalog and schemas via jsonschema; initializer imports evaluator validation; handbook renderer reads catalog and guidance; verification invokes evaluator and test discovery; reproduction imports evaluator/initializer and invokes fixed Node check reading/writing temporary synthetic files. Python dependency list and CI runtime versions are declared separately.",
+      "outcome": "pass",
+      "limitations": [
+        "Active tree, not reachable history or a deployed service; Python dependency internals not traced."
+      ],
+      "observed_at": "2027-01-01T18:02:07Z",
+      "valid_until": "2027-01-01T18:02:07Z",
+      "freshness_basis": "Historical point-in-time assessment of this exact source and observed repository configuration; re-adjudicate for a later decision."
+    },
+    {
+      "id": "ARCH-003-source-01",
+      "control_id": "ARCH-003",
+      "control_version": 2,
+      "revision": "ff7ff587fc067a9613fb61c1ef59e6a7bc18bc85",
+      "scope": "repository",
+      "kind": "source_review",
+      "environment": "Read-only inspection of all 64 exact integrated Git blobs, Linux x86_64 disposable workspace; hosted GitHub ruleset metadata where noted.",
+      "locator": "tools/evaluate.py:45; tools/evaluate.py:113; tools/new_assessment.py; tools/verify_reference.py",
+      "assertion": "Catalog validation and evaluator own adjudication, and initializer reuses evaluator validation; reference verification runs the same CLI.",
+      "outcome": "observed",
+      "limitations": [
+        "Complete invariant review of every validation boundary and exception not completed."
+      ],
+      "observed_at": "2027-01-01T18:02:07Z",
+      "valid_until": "2027-01-01T18:02:07Z",
+      "freshness_basis": "Historical point-in-time assessment of this exact source and observed repository configuration; re-adjudicate for a later decision."
+    },
+    {
+      "id": "ARCH-004-source-01",
+      "control_id": "ARCH-004",
+      "control_version": 1,
+      "revision": "ff7ff587fc067a9613fb61c1ef59e6a7bc18bc85",
+      "scope": "repository",
+      "kind": "source_review",
+      "environment": "Read-only inspection of all 64 exact integrated Git blobs, Linux x86_64 disposable workspace; hosted GitHub ruleset metadata where noted.",
+      "locator": "docs/standard-v0.1.md; docs/roadmap.md; requirements-dev.txt; .github/workflows/reference.yml",
+      "assertion": "Small Python reference evaluator, JSON Schema, optional Node fixture and planned TypeScript scanner are distinguishable; no mandatory database, service or orchestration.",
+      "outcome": "observed",
+      "limitations": [
+        "Full lifecycle and alternative technology review remains open."
+      ],
+      "observed_at": "2027-01-01T18:02:07Z",
+      "valid_until": "2027-01-01T18:02:07Z",
+      "freshness_basis": "Historical point-in-time assessment of this exact source and observed repository configuration; re-adjudicate for a later decision."
+    },
+    {
+      "id": "MAIN-001-source-01",
+      "control_id": "MAIN-001",
+      "control_version": 1,
+      "revision": "ff7ff587fc067a9613fb61c1ef59e6a7bc18bc85",
+      "scope": "repository",
+      "kind": "source_review",
+      "environment": "Read-only inspection of all 64 exact integrated Git blobs, Linux x86_64 disposable workspace; hosted GitHub ruleset metadata where noted.",
+      "locator": "QUICKSTART.md; docs/reference-verification.md; docs/standard-v0.1.md",
+      "assertion": "Current setup, runtime, test and supported entry points documented; future CLI explicitly not implemented.",
+      "outcome": "observed",
+      "limitations": [
+        "Complete recovery-entry-point review and clean user install not part of source-only bundle."
+      ],
+      "observed_at": "2027-01-01T18:02:07Z",
+      "valid_until": "2027-01-01T18:02:07Z",
+      "freshness_basis": "Historical point-in-time assessment of this exact source and observed repository configuration; re-adjudicate for a later decision."
+    },
+    {
+      "id": "MAIN-002-source-01",
+      "control_id": "MAIN-002",
+      "control_version": 1,
+      "revision": "ff7ff587fc067a9613fb61c1ef59e6a7bc18bc85",
+      "scope": "repository",
+      "kind": "source_review",
+      "environment": "Read-only inspection of all 64 exact integrated Git blobs, Linux x86_64 disposable workspace; hosted GitHub ruleset metadata where noted.",
+      "locator": "requirements-dev.txt; .github/workflows/reference.yml",
+      "assertion": "All six evaluator dependencies are version pinned, Python and Node versions exact in CI, action revisions pinned by full commit IDs.",
+      "outcome": "pass",
+      "limitations": [
+        "Version pinning is not an artifact signature or vulnerability/provenance review; runner image and package wheels are not hermetic."
+      ],
+      "observed_at": "2027-01-01T18:02:07Z",
+      "valid_until": "2027-01-01T18:02:07Z",
+      "freshness_basis": "Historical point-in-time assessment of this exact source and observed repository configuration; re-adjudicate for a later decision."
+    },
+    {
+      "id": "MAIN-003-source-01",
+      "control_id": "MAIN-003",
+      "control_version": 1,
+      "revision": "ff7ff587fc067a9613fb61c1ef59e6a7bc18bc85",
+      "scope": "repository",
+      "kind": "source_review",
+      "environment": "Read-only inspection of all 64 exact integrated Git blobs, Linux x86_64 disposable workspace; hosted GitHub ruleset metadata where noted.",
+      "locator": "docs/roadmap.md; docs/development-case-study.md; https://github.com/Marcoby-Dev-Ops/OpenReady/issues",
+      "assertion": "Scope and unsupported scanner, AI, runner and release functions explicitly deferred with issue tracking.",
+      "outcome": "observed",
+      "limitations": [
+        "Complete debt inventory and accountable owners for every material item not verified."
+      ],
+      "observed_at": "2027-01-01T18:02:07Z",
+      "valid_until": "2027-01-01T18:02:07Z",
+      "freshness_basis": "Historical point-in-time assessment of this exact source and observed repository configuration; re-adjudicate for a later decision."
+    },
+    {
+      "id": "GOV-001-source-01",
+      "control_id": "GOV-001",
+      "control_version": 1,
+      "revision": "ff7ff587fc067a9613fb61c1ef59e6a7bc18bc85",
+      "scope": "repository",
+      "kind": "source_review",
+      "environment": "Read-only inspection of all 64 exact integrated Git blobs, Linux x86_64 disposable workspace; hosted GitHub ruleset metadata where noted.",
+      "locator": "README.md; docs/standard-v0.1.md; docs/community-governance.md; docs/roadmap.md",
+      "assertion": "Public draft describes intended users, supported and experimental capabilities, deterministic mandatory gates and maintainer acceptance.",
+      "outcome": "observed",
+      "limitations": [
+        "Integrated release-specific risk and named accountable decision still pending."
+      ],
+      "observed_at": "2027-01-01T18:02:07Z",
+      "valid_until": "2027-01-01T18:02:07Z",
+      "freshness_basis": "Historical point-in-time assessment of this exact source and observed repository configuration; re-adjudicate for a later decision."
+    },
+    {
+      "id": "SEC-006-source-01",
+      "control_id": "SEC-006",
+      "control_version": 1,
+      "revision": "ff7ff587fc067a9613fb61c1ef59e6a7bc18bc85",
+      "scope": "repository",
+      "kind": "source_review",
+      "environment": "Read-only inspection of all 64 exact integrated Git blobs, Linux x86_64 disposable workspace; hosted GitHub ruleset metadata where noted.",
+      "locator": "tools/evaluate.py:27; tools/evaluate.py:113; schemas/evidence-bundle.schema.json; tools/new_assessment.py",
+      "assertion": "JSON Schema, duplicate keys, revision/version and scope checks in source.",
+      "outcome": "observed",
+      "limitations": [
+        "No complete input/sink or behavioral assurance in this repository-scoped bundle."
+      ],
+      "observed_at": "2027-01-01T18:02:07Z",
+      "valid_until": "2027-01-01T18:02:07Z",
+      "freshness_basis": "Historical point-in-time assessment of this exact source and observed repository configuration; re-adjudicate for a later decision."
+    },
+    {
+      "id": "REL-001-source-01",
+      "control_id": "REL-001",
+      "control_version": 2,
+      "revision": "ff7ff587fc067a9613fb61c1ef59e6a7bc18bc85",
+      "scope": "repository",
+      "kind": "source_review",
+      "environment": "Read-only inspection of all 64 exact integrated Git blobs, Linux x86_64 disposable workspace; hosted GitHub ruleset metadata where noted.",
+      "locator": "tools/evaluate.py:237; tools/verify_reference.py:16; docs/standard-v0.1.md",
+      "assertion": "CLI distinguishes completed evaluation from readiness verdict, errors exit nonzero; synthetic verdict cannot be actual readiness.",
+      "outcome": "observed",
+      "limitations": [
+        "Source review not proof of all critical outcomes; test results separate."
+      ],
+      "observed_at": "2027-01-01T18:02:07Z",
+      "valid_until": "2027-01-01T18:02:07Z",
+      "freshness_basis": "Historical point-in-time assessment of this exact source and observed repository configuration; re-adjudicate for a later decision."
+    }
+  ]
+}

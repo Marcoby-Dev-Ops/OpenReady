@@ -3,7 +3,9 @@ import json
 import subprocess
 import sys
 import unittest
+from unittest.mock import patch
 
+from examples import assurance_pairs
 from examples.assurance_pairs import EXPECTED_FAILURES, make_evidence, run_checks
 from tools.evaluate import ROOT, evaluate, read_json
 
@@ -65,6 +67,33 @@ class AssurancePairsTests(unittest.TestCase):
         wrong[0]["passed"] = False
         with self.assertRaises(ValueError):
             make_evidence("bad", INSTANT, wrong)
+
+    def test_ground_truth_changes_with_same_failure_set_are_rejected(self):
+        bad = run_checks("bad")
+        bad[1]["expected"] = "arbitrary-other-owner"
+        self.assertFalse(bad[1]["passed"])
+        with self.assertRaisesRegex(ValueError, "ground-truth expectation changed"):
+            make_evidence("bad", INSTANT, bad)
+        good = run_checks("good")
+        good[0]["actual"] = good[0]["expected"] = "bogus-read"
+        self.assertTrue(good[0]["passed"])
+        with self.assertRaisesRegex(ValueError, "ground-truth expectation changed"):
+            make_evidence("good", INSTANT, good)
+        # Python considers True == 1, but different JSON ground truth is not equal.
+        good = run_checks("good")
+        good[4]["actual"] = good[4]["expected"] = True
+        with self.assertRaisesRegex(ValueError, "ground-truth expectation changed"):
+            make_evidence("good", INSTANT, good)
+
+    def test_changed_catalog_version_requires_fresh_fixture_adjudication(self):
+        for control in ("SEC-005", "REL-007", "DEP-005"):
+            changed = copy.deepcopy(CATALOG)
+            next(row for row in changed["controls"] if row["id"] == control)["version"] += 1
+            with self.subTest(control=control), patch.object(assurance_pairs, "read_json", return_value=changed):
+                with self.assertRaisesRegex(ValueError, "fixture control version changed"):
+                    make_evidence("good", INSTANT)
+        known = {e["control_id"]: e["control_version"] for e in make_evidence("good", INSTANT)["evidence"]}
+        self.assertEqual(known, {"SEC-005": 3, "REL-007": 1, "DEP-005": 1})
 
     def test_cli_exit_codes_and_deterministic_evidence(self):
         cli = [sys.executable, "-m", "examples.assurance_pairs"]

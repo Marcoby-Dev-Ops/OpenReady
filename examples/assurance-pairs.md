@@ -6,9 +6,9 @@ These small first-party Python fixtures exercise three actual engineering proper
 
 | Control | Good safeguard | Seeded defect | Same check set |
 | --- | --- | --- | --- |
-| SEC-005 — tenant and owner isolation | Direct read and count filter both boundaries | Accept any matching ID; count all records | 5 cases; 3 seeded failures |
-| REL-007 — replay-safe external operations | Match prior operation and payload; return same simulated receipt | Send each repetition independently | 4 cases; 2 seeded failures |
-| DEP-005 — release artifact integrity | Match intended revision and SHA-256 of bytes before simulated promotion | Promote unverified candidate | 3 cases; 2 seeded failures |
+| SEC-005 v3 — tenant and owner isolation | Direct read and count filter both boundaries | Accept any matching ID; count all records | 5 cases; 3 seeded failures |
+| REL-007 v1 — replay-safe external operations | Match prior operation and payload; return same simulated receipt | Send each repetition independently | 4 cases; 2 seeded failures |
+| DEP-005 v1 — release artifact integrity | Match intended revision and SHA-256 of bytes before simulated promotion | Promote unverified candidate | 3 cases; 2 seeded failures |
 
 The known-good implementation satisfies the exact checked scenario, not the entire normative control. For example, replay safety here is sequential and in-memory, not durable or concurrent; promotion is a double, not real CI/CD. SEC-005 uses a supplied synthetic principal, not an authentication system, and covers reads/counts only. These bounds are retained in the generated evidence.
 
@@ -26,7 +26,7 @@ python -m examples.assurance_pairs ambiguous
 python -m unittest discover -s tests -p test_assurance_pairs.py -v
 ```
 
-Inspect the JSON transcript. A different failure set is rejected rather than labeled expected evidence. The ambiguous variant is an uninspected fictional scope, not a successful test.
+Inspect the JSON transcript. A different failure set or changed independently pinned expectation is rejected rather than labeled expected evidence. The fixture binds its three reviewed control versions; a changed catalog version requires explicit fixture re-adjudication, never silent relabeling. These checks are not transcript authentication. The ambiguous variant is an uninspected fictional scope, not a successful test.
 
 To obtain evidence bundles (place scratch files outside real assessment storage):
 

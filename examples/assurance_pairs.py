@@ -16,6 +16,23 @@ EXPECTED_FAILURES = {
     "REL-007": {"repeated-operation", "changed-payload"},
     "DEP-005": {"swapped-artifact", "wrong-revision"},
 }
+# Ground truth is checked independently of the observed transcript. A changed
+# requirement or expectation requires explicit re-adjudication.
+CONTROL_VERSIONS = {"SEC-005": 3, "REL-007": 1, "DEP-005": 1}
+EXPECTED_VALUES = {
+    ("SEC-005", "authorized-read"): "a",
+    ("SEC-005", "foreign-owner-read"): None,
+    ("SEC-005", "foreign-tenant-read"): None,
+    ("SEC-005", "missing-id"): None,
+    ("SEC-005", "derived-count"): 1,
+    ("REL-007", "first-operation"): ["receipt-1", 1],
+    ("REL-007", "repeated-operation"): [True, 1],
+    ("REL-007", "changed-payload"): ["denied", 1],
+    ("REL-007", "distinct-operations"): [True, 2],
+    ("DEP-005", "exact-artifact"): [True, 1],
+    ("DEP-005", "swapped-artifact"): [False, 0],
+    ("DEP-005", "wrong-revision"): [False, 0],
+}
 LIMITS = {
     "SEC-005": "In-memory preauthenticated principal, direct read and derived count only; no real identity, write, cache, job, revocation or data-layer tests.",
     "REL-007": "Sequential in-memory provider double only; no durable operation record, real provider, concurrency, interruption or reconciliation.",
@@ -84,7 +101,7 @@ def run_checks(variant):
     def check(control, scenario, actual, expected):
         results.append({
             "control": control, "scenario": scenario, "actual": actual,
-            "expected": expected, "passed": actual == expected,
+            "expected": expected, "passed": digest(actual) == digest(expected),
         })
 
     store = Ownership(variant)
@@ -143,17 +160,18 @@ def make_evidence(variant, timestamp, results=None):
         return bundle
     if results is None:
         results = run_checks(variant)
-    expected_cases = {
-        "SEC-005": {"authorized-read", "foreign-owner-read", "foreign-tenant-read", "missing-id", "derived-count"},
-        "REL-007": {"first-operation", "repeated-operation", "changed-payload", "distinct-operations"},
-        "DEP-005": {"exact-artifact", "swapped-artifact", "wrong-revision"},
-    }
-    expected_pairs = {(cid, name) for cid, names in expected_cases.items() for name in names}
+    versions = {c["id"]: c["version"] for c in catalog["controls"]}
+    if any(versions.get(cid) != version for cid, version in CONTROL_VERSIONS.items()):
+        raise ValueError("fixture control version changed; re-adjudication required")
     pairs = [(row["control"], row["scenario"]) for row in results]
-    if len(pairs) != len(expected_pairs) or set(pairs) != expected_pairs:
+    if len(pairs) != len(EXPECTED_VALUES) or set(pairs) != set(EXPECTED_VALUES):
         raise ValueError("unexpected scenario set; do not adjudicate")
-    if any(type(row["passed"]) is not bool or row["passed"] != (row["actual"] == row["expected"]) for row in results):
-        raise ValueError("inconsistent observation; do not adjudicate")
+    for row in results:
+        expected = EXPECTED_VALUES[(row["control"], row["scenario"])]
+        if digest(row["expected"]) != digest(expected):
+            raise ValueError("fixture ground-truth expectation changed; do not adjudicate")
+        if type(row["passed"]) is not bool or row["passed"] != (digest(row["actual"]) == digest(expected)):
+            raise ValueError("inconsistent observation; do not adjudicate")
     for cid, failures in EXPECTED_FAILURES.items():
         actual_failures = {r["scenario"] for r in results if r["control"] == cid and not r["passed"]}
         if actual_failures != (failures if variant == "bad" else set()):
@@ -168,12 +186,11 @@ def make_evidence(variant, timestamp, results=None):
                 "Not implemented by these bounded in-memory exercises; not a finding about a real target."
             ),
         }
-    versions = {c["id"]: c["version"] for c in catalog["controls"]}
     for cid, limitation in LIMITS.items():
         relevant = [r for r in results if r["control"] == cid]
         failed = [r["scenario"] for r in relevant if not r["passed"]]
         bundle["evidence"].append({
-            "id": cid + "-pair", "control_id": cid, "control_version": versions[cid],
+            "id": cid + "-pair", "control_id": cid, "control_version": CONTROL_VERSIONS[cid],
             "revision": revision, "scope": "verified", "kind": "behavioral_test",
             "environment": "First-party synthetic in-memory exercise, no target or network",
             "locator": f"examples/assurance_pairs.py:{cid}",
