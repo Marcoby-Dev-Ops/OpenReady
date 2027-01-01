@@ -15,7 +15,7 @@ An application has a persisted record with four lifecycle states. An operator ca
 
 Unknown states, invalid transitions, mismatched roles and stale versions must leave the record unchanged. No upstream provider, API, background scheduler or live identity system is implemented. The test harness uses temporary synthetic JSON files (not a real database).
 
-**Control:** [DATA-006 — Authoritative record lifecycle](../../docs/control-handbook/data-integrity.md#data-006), current catalog version. Read its rationale and expected evidence. The same safeguard could be used for a reservation or a work item without prescribing an implementation stack.
+**Control:** [DATA-006 — Authoritative record lifecycle](../../docs/control-handbook/data-integrity.md#data-006), version 1. Read its rationale and expected evidence. The same safeguard could be used for a reservation or a work item without prescribing an implementation stack.
 
 ## Implementer: reproduce the defect before changing code
 
@@ -41,7 +41,7 @@ The failing test suite becomes passing without altering the required behavior. T
 
 ## Reviewer: capture actual evidence and rerun the policy
 
-The fixture-only reproduction helper runs the fixed first-party test with bounded time, sanitized environment inputs and no shell. It verifies the exact scenario set, expected failure set, exit status, transcript consistency and unchanged file digest; unexpected output cannot yield a fabricated bundle. It is not an isolation sandbox. Use it only in a trusted development environment.
+The fixture-only reproduction helper runs the fixed first-party test with bounded time, sanitized environment inputs and no shell. It verifies the exact scenario set, pinned expected records and failure set, exit status, transcript consistency, unchanged file digest and explicit DATA-006 v1 binding; mismatches prevent adjudication. It is not an output attestation or an isolation sandbox. Use it only in a trusted development environment.
 
 ```sh
 python examples/lifecycle-demo/reproduce.py bad > bad-evidence.json

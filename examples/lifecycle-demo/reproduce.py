@@ -22,6 +22,15 @@ EXPECTED_CASES = (
     "completed-terminal", "cancelled-complete", "completed-cancel", "unknown-state",
     "repeat-active", "repeat-completed", "repeat-cancelled",
 )
+CONTROL_VERSION = 1
+# Independent expected records, in the same declared order as EXPECTED_CASES.
+EXPECTED_RECORDS = dict(zip(EXPECTED_CASES, (
+    ("active", 2), ("completed", 3), ("cancelled", 2), ("cancelled", 3),
+    ("pending", 1), ("active", 2), ("active", 2), ("active", 2),
+    ("active", 2), ("pending", 1), ("cancelled", 3), ("completed", 3),
+    ("cancelled", 3), ("completed", 3), ("unknown", 3), ("active", 2),
+    ("completed", 3), ("cancelled", 3),
+), strict=True))
 KNOWN_FAILURES = {
     "invalid-transition", "cancelled-terminal", "completed-terminal",
     "cancelled-complete", "completed-cancel", "unknown-state",
@@ -55,8 +64,15 @@ def collect(variant, assessed_at):
         rows = transcript["results"]
         if tuple(row["id"] for row in rows) != EXPECTED_CASES or not all(type(row["passed"]) is bool for row in rows):
             raise ValueError("unexpected scenario set")
-        if not all(row["passed"] == (row["actual"] == row["expected"]) for row in rows):
-            raise ValueError("inconsistent fixture transcript")
+        def canonical(value):
+            return json.dumps(value, sort_keys=True, separators=(",", ":"))
+        for row in rows:
+            state, version = EXPECTED_RECORDS[row["id"]]
+            expected_record = {"state": state, "version": version}
+            if canonical(row["expected"]) != canonical(expected_record):
+                raise ValueError("fixture ground-truth expectation changed; do not adjudicate")
+            if row["passed"] != (canonical(row["actual"]) == canonical(expected_record)):
+                raise ValueError("inconsistent fixture transcript")
         if not isinstance(transcript["node_version"], str) or not transcript["node_version"].startswith("v"):
             raise ValueError("missing Node version")
         failed = {row["id"] for row in rows if not row["passed"]}
@@ -67,7 +83,9 @@ def collect(variant, assessed_at):
         raise ValueError("invalid fixture transcript; do not adjudicate") from exc
 
     catalog = read_json(ROOT / "controls" / "catalog.json")
-    control = validate_catalog(catalog)["DATA-006"]
+    control = validate_catalog(catalog).get("DATA-006")
+    if control is None or control["version"] != CONTROL_VERSION:
+        raise ValueError("fixture control version changed; re-adjudication required")
     bundle = new_bundle(
         catalog,
         repository=f"synthetic/lifecycle-demo/{variant}",
@@ -89,7 +107,7 @@ def collect(variant, assessed_at):
     bundle["evidence"].append({
         "id": f"fixture-{variant}-lifecycle",
         "control_id": control["id"],
-        "control_version": control["version"],
+        "control_version": CONTROL_VERSION,
         "revision": revision,
         "scope": "verified",
         "kind": "behavioral_test",
