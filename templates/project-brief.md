@@ -34,7 +34,10 @@ For each capability, choose present, absent or unknown and state why. Confirm ag
 ## Design and acceptance
 
 - Simplest architecture adequate for these requirements; existing tools worth reusing:
-- Alternatives considered and trade-offs:
+- Material technology, topology and dependency choices (ARCH-004–ARCH-008, MAIN-004):
+- Simpler or existing alternatives considered and trade-offs:
+- Anticipated workload, resource/operating budget, maintenance and recovery ownership:
+- Evidence or assumptions, reversibility, reevaluation triggers and decision record/owner:
 - Authoritative data/identity, trust boundaries and external dependencies:
 - High-consequence actions and approval rules:
 - Critical workflows and failure/recovery paths:
@@ -51,4 +54,4 @@ For each capability, choose present, absent or unknown and state why. Confirm ag
 | --- | --- | --- | --- |
 | | | | |
 
-Next: use the [change record](change-record.md) for each authorized slice. Do not mark planned checks as verified.
+For architectural choices, use the [decision guide](../docs/architecture-and-infrastructure.md). Next: use the [change record](change-record.md) for each authorized slice. Do not mark planned checks as verified.

@@ -21,6 +21,10 @@ Use alongside the [catalog](../controls/catalog.json), [Control Handbook](../doc
 
 Distinguish source observations, suitable verified evidence, confirmed failure, missing or inconclusive evidence and reasoned non-applicability. Use actual inspectable artifacts; no model assertion or hypothetical scenario is a pass. Do not disclose raw credentials or private records.
 
+## Architecture and infrastructure assessment
+
+Use the [decision guide](../docs/architecture-and-infrastructure.md) (ARCH-004 through ARCH-008, MAIN-004). Record actual topology/technology and material decision locators, constraints, observed signals with measurement scope, corroborated deficiencies and simpler alternatives. Distinguish unknown requirements, unresolved architectural claims and verified design properties from actual operational results.
+
 ## Reviewable evidence
 
 - Catalog digest / evidence bundle digest (from report):

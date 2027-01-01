@@ -57,7 +57,7 @@ def state(report, control):
 
 class EvaluatorTests(unittest.TestCase):
     def test_catalog_shape_and_count(self):
-        self.assertEqual(len(validate_catalog(CATALOG)), 50)
+        self.assertEqual(len(validate_catalog(CATALOG)), 56)
         self.assertEqual(sum(CATALOG["domains"].values()), 100)
 
     def test_duplicate_control_rejected(self):
@@ -82,7 +82,7 @@ class EvaluatorTests(unittest.TestCase):
         r = evaluate(CATALOG, bundle())
         self.assertEqual(r["verified_evidence_score"], 0)
         self.assertEqual(r["verdict"], "insufficient_evidence")
-        self.assertEqual(r["state_counts"], {"unverified": 50})
+        self.assertEqual(r["state_counts"], {"unverified": 56})
 
     def test_repository_cannot_establish_runtime_gate(self):
         b = fully_passed("repository")

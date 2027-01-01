@@ -734,6 +734,98 @@
       ]
     },
     {
+      "id": "ARCH-004",
+      "version": 1,
+      "domain": "architecture",
+      "title": "Technology fitness for purpose",
+      "severity": "medium",
+      "blocking": false,
+      "applies_when": {
+        "all_of": []
+      },
+      "minimum_scope": "repository",
+      "requirement": "Identify the active material languages, frameworks, data stores and hosting/runtime choices; justify their fitness against supported workflows, constraints, lifecycle support, maintenance and portability needs. Evaluate materially simpler or established alternatives and record trade-offs proportionate to the decision. Do not prefer or penalize a technology solely by name, popularity or age.",
+      "expected_evidence": "Revision-linked inventory of material technology choices and actual consumers, supported requirements and constraints, lifecycle/maintenance basis, and a proportionate comparison with feasible alternatives; identify unsupported or unjustified choices and unresolved assumptions.",
+      "inspired_by": [
+        "SSDF",
+        "SCORECARD",
+        "SRE"
+      ]
+    },
+    {
+      "id": "ARCH-005",
+      "version": 1,
+      "domain": "architecture",
+      "title": "Proportionate architecture and service decomposition",
+      "severity": "medium",
+      "blocking": false,
+      "applies_when": {
+        "all_of": []
+      },
+      "minimum_scope": "repository",
+      "requirement": "Trace active deployable units, processes, data owners and external infrastructure to required capabilities and constraints. Justify material distribution, orchestration, isolation and infrastructure complexity against simpler adequate alternatives; where independent services exist, explain their boundary, ownership, coordination and failure costs. Distinguish deployment packaging from software architecture.",
+      "expected_evidence": "Source-backed topology and responsibility/dependency map, rationale for material units and infrastructure including alternatives and trade-offs, and evidence of claimed boundary properties or explicit verification gaps. No specific topology or container technology is required.",
+      "inspired_by": [
+        "SSDF",
+        "SRE",
+        "DORA"
+      ]
+    },
+    {
+      "id": "ARCH-006",
+      "version": 1,
+      "domain": "architecture",
+      "title": "Cohesive modules and bounded coupling",
+      "severity": "medium",
+      "blocking": false,
+      "applies_when": {
+        "all_of": []
+      },
+      "minimum_scope": "repository",
+      "requirement": "Trace representative critical workflows and material change boundaries to owning modules and their dependencies. Identify evidenced responsibilities that conflict, unnecessary indirection, circular or inappropriate coupling and parallel active implementations; justify material exceptions and preserve coherent contracts. Interpret code-size and dependency metrics as investigation signals, not universal defect thresholds.",
+      "expected_evidence": "Source-linked workflow and dependency traces, module responsibilities and representative change-impact evidence, measurement scope if used, and corroborated findings or justified exceptions. Record missing reachability or coupling evidence as unresolved.",
+      "inspired_by": [
+        "SSDF",
+        "DORA"
+      ]
+    },
+    {
+      "id": "ARCH-007",
+      "version": 1,
+      "domain": "architecture",
+      "title": "Architecture decisions and implementation alignment",
+      "severity": "medium",
+      "blocking": false,
+      "applies_when": {
+        "all_of": []
+      },
+      "minimum_scope": "repository",
+      "requirement": "Record material architecture decisions, alternatives, constraints, consequences, owners and status with links to implementation; compare the current active configuration and code to accepted decisions. Capture material drift, intentional exceptions, superseded decisions and unresolved assumptions. Use documentation proportionate to project size and risk.",
+      "expected_evidence": "Revision-linked decision record or concise design rationale, active implementation/configuration references and comparison against accepted material decisions; named decision owner, justified exceptions, follow-up and unresolved discrepancies.",
+      "inspired_by": [
+        "SSDF",
+        "DORA"
+      ]
+    },
+    {
+      "id": "ARCH-008",
+      "version": 1,
+      "domain": "architecture",
+      "title": "Capacity and operational sustainability design",
+      "severity": "medium",
+      "blocking": false,
+      "applies_when": {
+        "all_of": []
+      },
+      "minimum_scope": "repository",
+      "requirement": "Define anticipated workload, data growth, availability, resource and operating constraints for supported use; map material architecture choices to those needs, identify bottlenecks, operating responsibilities and cost/recovery trade-offs, and record when capacity or infrastructure should be reevaluated. Distinguish assumptions from measured results and identify verification required for scalability or reliability claims.",
+      "expected_evidence": "Repository-linked workload and operational assumptions, relevant topology/resource constraints, component ownership and cost/recovery implications, growth or reassessment triggers and planned supporting measurements; distinguish measured evidence from estimates and unsupported claims.",
+      "inspired_by": [
+        "SRE",
+        "DORA"
+      ]
+    },
+    {
       "id": "OBS-001",
       "version": 1,
       "domain": "observability",
@@ -876,6 +968,25 @@
       "expected_evidence": "Version-linked debt register with impact and remediation owner.",
       "inspired_by": [
         "SAMM"
+      ]
+    },
+    {
+      "id": "MAIN-004",
+      "version": 1,
+      "domain": "maintainability",
+      "title": "Dependency and implementation economy",
+      "severity": "medium",
+      "blocking": false,
+      "applies_when": {
+        "all_of": []
+      },
+      "minimum_scope": "repository",
+      "requirement": "Inventory material direct dependencies, frameworks, shared components and external integrations against active consumers and responsibilities. Identify evidenced unused or redundant choices and unnecessary parallel implementation paths, justify material additions or retention, and document safe retirement or compatibility obligations. Do not infer waste from dependency count alone.",
+      "expected_evidence": "Manifest and source-backed inventory of material dependencies and consumers, rationale for additions or retention, verified reference/reachability analysis for suspected redundancy, and documented removal risks or exclusions. Distinguish direct from transitive and active from tooling/generated/archive scope.",
+      "inspired_by": [
+        "SSDF",
+        "SCORECARD",
+        "DORA"
       ]
     },
     {

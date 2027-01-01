@@ -132,3 +132,50 @@ Technical debt becomes dangerous when it is invisible, mistaken for completed wo
 ### Expected evidence (catalog)
 
 Version-linked debt register with impact and remediation owner.
+
+## MAIN-004
+
+**Dependency and implementation economy** · Control revision 1
+
+- **Applicability:** Universal
+- **Minimum evidence scope:** repository · **Blocking:** no
+- **Informative influences:** [SSDF](https://csrc.nist.gov/Projects/ssdf), [SCORECARD](https://scorecard.dev/), [DORA](https://dora.dev/)
+
+### Requirement (catalog)
+
+Inventory material direct dependencies, frameworks, shared components and external integrations against active consumers and responsibilities. Identify evidenced unused or redundant choices and unnecessary parallel implementation paths, justify material additions or retention, and document safe retirement or compatibility obligations. Do not infer waste from dependency count alone.
+
+### Rationale
+
+Every added dependency or parallel path creates maintenance, upgrade, security and operating obligations. Reuse can reduce code and work, but not every external package is unnecessary and removing a live dependency can harm users. Evidence of actual use, benefit and compatibility matters more than package count.
+
+### Engineering principles
+
+- Reuse before reinvention
+- Minimal necessary dependencies
+- Lifecycle stewardship
+- Safe retirement
+
+### Implementation guidance
+
+- Before adopting a package, framework or integration, trace the need and check existing capabilities, supported alternatives, lifecycle implications and consumers.
+- Check manifests, imports, runtime configuration, build and plugin entry points before calling a dependency unused. Account for dynamic loading, test-only and transitive uses; record unclassified candidates and planned checks.
+- Use SEC-002 for vulnerability disposition and MAIN-002 for reproducible resolution; this control addresses necessity, not vulnerability or version-pin proof. Retire superseded paths in scoped reviewed changes only after dependencies and behavior are understood.
+
+### Anti-patterns
+
+- Equating many direct or transitive dependencies with poor architecture, or treating no dependencies as inherently best.
+- Adding another utility or integration without investigating the maintained equivalent; deleting apparently unused code or packages on the basis of a simple text search alone.
+
+### Verification scenarios
+
+- **Scenario:** A small project has many transitive dependencies but uses a well-supported compiler or framework necessary for its documented build.
+  - **Expected outcome:** No failure follows from count alone; review direct dependency purpose and relevant maintenance obligations.
+- **Scenario:** Two active libraries perform the same function and both impose material maintenance cost; trace consumers and compare reasons for retaining them.
+  - **Expected outcome:** An evidenced avoidable redundancy is a finding; distinct compatibility or capability requirements may justify both.
+- **Scenario:** A dependency has no static importer but may be dynamically configured.
+  - **Expected outcome:** Keep reachability unresolved until configuration/runtime consumers are investigated; do not mark unused or remove it automatically.
+
+### Expected evidence (catalog)
+
+Manifest and source-backed inventory of material dependencies and consumers, rationale for additions or retention, verified reference/reachability analysis for suspected redundancy, and documented removal risks or exclusions. Distinguish direct from transitive and active from tooling/generated/archive scope.

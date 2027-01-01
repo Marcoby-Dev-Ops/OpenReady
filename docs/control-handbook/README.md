@@ -2,7 +2,7 @@
 
 # OpenReady Control Handbook
 
-Informative engineering guidance for all 50 controls in the `0.1.0-draft` catalog.
+Informative engineering guidance for all 56 controls in the `0.1.0-draft` catalog.
 
 The [control catalog](../../controls/catalog.json) is authoritative for requirements, applicability, blocking and expected evidence. This handbook explains intent, implementation choices and example verification scenarios; it cannot change policy, grant authority or establish a passing result. The [structured guidance](../../controls/guidance.json) is the machine-readable source for these pages.
 
@@ -67,11 +67,16 @@ In an agent prompt, provide the candidate revision, capability declarations, tas
 - [DEP-004 — Deployed revision identity](deployment.md#dep-004)
 - [DEP-005 — Release artifact integrity](deployment.md#dep-005)
 
-### [Architecture](architecture.md) (3)
+### [Architecture](architecture.md) (8)
 
 - [ARCH-001 — Active surface inventory](architecture.md#arch-001)
 - [ARCH-002 — Trust and ownership boundaries](architecture.md#arch-002)
 - [ARCH-003 — Centralized critical invariants](architecture.md#arch-003)
+- [ARCH-004 — Technology fitness for purpose](architecture.md#arch-004)
+- [ARCH-005 — Proportionate architecture and service decomposition](architecture.md#arch-005)
+- [ARCH-006 — Cohesive modules and bounded coupling](architecture.md#arch-006)
+- [ARCH-007 — Architecture decisions and implementation alignment](architecture.md#arch-007)
+- [ARCH-008 — Capacity and operational sustainability design](architecture.md#arch-008)
 
 ### [Observability](observability.md) (3)
 
@@ -84,11 +89,12 @@ In an agent prompt, provide the candidate revision, capability declarations, tas
 - [PERF-001 — Performance budget](performance.md#perf-001)
 - [PERF-002 — Resource limits](performance.md#perf-002)
 
-### [Maintainability](maintainability.md) (3)
+### [Maintainability](maintainability.md) (4)
 
 - [MAIN-001 — Setup and run documentation](maintainability.md#main-001)
 - [MAIN-002 — Locked dependencies](maintainability.md#main-002)
 - [MAIN-003 — Ownership of technical debt](maintainability.md#main-003)
+- [MAIN-004 — Dependency and implementation economy](maintainability.md#main-004)
 
 ### [Governance](governance.md) (5)
 

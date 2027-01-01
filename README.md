@@ -72,6 +72,7 @@ OpenReady is also a living case study in taking an AI-assisted software project 
 
 - [Foundations and philosophy](docs/foundations.md)
 - [Framework outline](docs/framework.md)
+- [Architecture and infrastructure decision guide](docs/architecture-and-infrastructure.md)
 - [Draft v0.1 standard](docs/standard-v0.1.md)
 - [Development roadmap](docs/roadmap.md)
 - [Engineering lessons](docs/engineering-lessons.md)

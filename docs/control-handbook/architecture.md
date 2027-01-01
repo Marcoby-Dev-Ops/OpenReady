@@ -132,3 +132,238 @@ Duplicated rules for authorization, eligibility or state transitions can drift w
 ### Expected evidence (catalog)
 
 Inventory and trace of policy owners and all applicable entry points, showing consistent rules or documented discrepancies; source review is not behavioral proof.
+
+## ARCH-004
+
+**Technology fitness for purpose** · Control revision 1
+
+- **Applicability:** Universal
+- **Minimum evidence scope:** repository · **Blocking:** no
+- **Informative influences:** [SSDF](https://csrc.nist.gov/Projects/ssdf), [SCORECARD](https://scorecard.dev/), [SRE](https://sre.google/)
+
+### Requirement (catalog)
+
+Identify the active material languages, frameworks, data stores and hosting/runtime choices; justify their fitness against supported workflows, constraints, lifecycle support, maintenance and portability needs. Evaluate materially simpler or established alternatives and record trade-offs proportionate to the decision. Do not prefer or penalize a technology solely by name, popularity or age.
+
+### Rationale
+
+A technology choice is a means to a product outcome, not an architectural virtue. Familiar, supported tools with sufficient capabilities can minimize learning and operational cost; an unfamiliar or specialized stack can be equally appropriate when evidence supports it.
+
+### Engineering principles
+
+- Fitness for purpose
+- Technology neutrality
+- Lifecycle stewardship
+- Reversibility
+
+### Implementation guidance
+
+- Establish the functional, security, compatibility, cost, support and operating constraints before selecting a stack; distinguish facts from assumptions and planned capacity from measured demand.
+- For materially different runtimes, databases or frameworks, identify the capability requiring them, owner, dependencies, simpler viable alternatives, and migration or exit consequences. Retaining a suitable existing stack is a legitimate decision.
+- Review actual manifests, build targets, deployment configuration and consumers; scale the documentation to the decision. A short rationale can suffice for a tiny library or static site.
+
+### Anti-patterns
+
+- Mandating a particular language, framework, database, cloud or container engine without a requirement.
+- Choosing a new technology because an agent prefers it, or assuming an established stack is obsolete without evaluating support and risk.
+
+### Verification scenarios
+
+- **Scenario:** Compare a static publication project with a transaction-heavy application that chooses a different technology stack.
+  - **Expected outcome:** Both may satisfy the requirement with different stacks when actual usage and constraints justify their choices.
+- **Scenario:** A product adds a second database or runtime despite an existing one meeting all documented requirements; inspect consumers and the decision record.
+  - **Expected outcome:** A demonstrated unjustified material choice is a finding; an unverified support or alternative claim is unresolved, not a proven deficiency.
+- **Scenario:** Review a small existing application whose rationale is brief but linked to genuine constraints.
+  - **Expected outcome:** Documentation depth is proportional; absence of a lengthy architecture document is not itself a failure.
+
+### Expected evidence (catalog)
+
+Revision-linked inventory of material technology choices and actual consumers, supported requirements and constraints, lifecycle/maintenance basis, and a proportionate comparison with feasible alternatives; identify unsupported or unjustified choices and unresolved assumptions.
+
+## ARCH-005
+
+**Proportionate architecture and service decomposition** · Control revision 1
+
+- **Applicability:** Universal
+- **Minimum evidence scope:** repository · **Blocking:** no
+- **Informative influences:** [SSDF](https://csrc.nist.gov/Projects/ssdf), [SRE](https://sre.google/), [DORA](https://dora.dev/)
+
+### Requirement (catalog)
+
+Trace active deployable units, processes, data owners and external infrastructure to required capabilities and constraints. Justify material distribution, orchestration, isolation and infrastructure complexity against simpler adequate alternatives; where independent services exist, explain their boundary, ownership, coordination and failure costs. Distinguish deployment packaging from software architecture.
+
+### Rationale
+
+A modular monolith packaged in containers is not the same as a microservice architecture. Distribution can improve isolation or independent scaling, but introduces network failure, consistency, coordination and operational burden. The simplest design satisfying the actual requirements should prevail, not a universal service count.
+
+### Engineering principles
+
+- Simplicity
+- Least sufficient complexity
+- Independent change and isolation where justified
+- Evolutionary architecture
+
+### Implementation guidance
+
+- Assess static deployments, single-process applications, modular monoliths, workers and distributed services on the same basis: required capabilities, trust/failure isolation, release cadence, workload and resources.
+- Before splitting a service or adding a queue, orchestrator or host, identify the concrete constraint and compare an in-process module, worker, managed service or other simpler option; record cost, failure modes, ownership and recovery implications.
+- Inspect deployment manifests, data ownership and release dependencies to distinguish claimed independence from actual shared lifecycle. Preserve a modular monolith when independent services deliver no demonstrated benefit.
+
+### Anti-patterns
+
+- Requiring microservices, Kubernetes or containers for production readiness, or penalizing necessary distribution.
+- Introducing separate services that add network hops and coordinated releases without a justified boundary; assuming shared state alone proves an architectural defect.
+
+### Verification scenarios
+
+- **Scenario:** Assess a containerized modular monolith and an event-processing system with separately deployed workers.
+  - **Expected outcome:** Either topology can satisfy the control when the topology and trade-offs fit the requirements.
+- **Scenario:** Inspect services that are always released together, use the same authoritative data and claim independent deployability.
+  - **Expected outcome:** Trace actual dependencies and release constraints. Contradiction or unnecessary cost supported by evidence is a finding; shared data alone is not conclusive.
+- **Scenario:** A team claims capacity or isolation as the reason for distribution, but supplies no workload or boundary evidence.
+  - **Expected outcome:** Record the unsupported claim and what would resolve it; do not manufacture a pass, fail or runtime guarantee.
+
+### Expected evidence (catalog)
+
+Source-backed topology and responsibility/dependency map, rationale for material units and infrastructure including alternatives and trade-offs, and evidence of claimed boundary properties or explicit verification gaps. No specific topology or container technology is required.
+
+## ARCH-006
+
+**Cohesive modules and bounded coupling** · Control revision 1
+
+- **Applicability:** Universal
+- **Minimum evidence scope:** repository · **Blocking:** no
+- **Informative influences:** [SSDF](https://csrc.nist.gov/Projects/ssdf), [DORA](https://dora.dev/)
+
+### Requirement (catalog)
+
+Trace representative critical workflows and material change boundaries to owning modules and their dependencies. Identify evidenced responsibilities that conflict, unnecessary indirection, circular or inappropriate coupling and parallel active implementations; justify material exceptions and preserve coherent contracts. Interpret code-size and dependency metrics as investigation signals, not universal defect thresholds.
+
+### Rationale
+
+Maintainability depends on whether developers and agents can understand and change a responsibility without unintended impact elsewhere. Small files can still be tangled, large cohesive files can be legitimate, and adding abstractions or services is not inherently a remedy.
+
+### Engineering principles
+
+- Cohesion
+- Separation of concerns
+- Explicit dependencies
+- Change economy
+
+### Implementation guidance
+
+- Trace entry points, dependency direction, callers and ownership before adding or extracting modules. Prefer coherent boundaries that contain change; keep critical policy ownership aligned with ARCH-003.
+- Measure source size, fan-in/fan-out, cycles or duplicated paths with the revision, language, exclusions and method recorded. Inspect representative paths to determine whether an actual maintenance or correctness risk exists.
+- For a proposed extraction, state the responsibility, contract, existing callers, behavior retained, tests and complexity removed or added. Avoid a rewrite or deletion solely to improve a metric.
+
+### Anti-patterns
+
+- Declaring all files above a fixed line count defective or treating a low file count as proof of simplicity.
+- Creating wrappers, interfaces, layers or parallel paths merely to appear modular; sharing unrelated logic in a common utility that spreads change across domains.
+
+### Verification scenarios
+
+- **Scenario:** Inspect a large generated or cohesive parser and a smaller cyclic set of hand-written business modules.
+  - **Expected outcome:** Size alone does not adjudicate either; dependency and responsibility traces establish whether a material maintenance defect exists.
+- **Scenario:** Trace a representative feature change that touches multiple unrelated modules or duplicate active workflows.
+  - **Expected outcome:** Show the concrete coupling or competing responsibilities and consequence before recording a finding.
+- **Scenario:** An automated graph flags a cycle but generated imports or dynamic resolution have not been investigated.
+  - **Expected outcome:** Record the signal and uncertainty, not an unsupported failure or passing claim.
+
+### Expected evidence (catalog)
+
+Source-linked workflow and dependency traces, module responsibilities and representative change-impact evidence, measurement scope if used, and corroborated findings or justified exceptions. Record missing reachability or coupling evidence as unresolved.
+
+## ARCH-007
+
+**Architecture decisions and implementation alignment** · Control revision 1
+
+- **Applicability:** Universal
+- **Minimum evidence scope:** repository · **Blocking:** no
+- **Informative influences:** [SSDF](https://csrc.nist.gov/Projects/ssdf), [DORA](https://dora.dev/)
+
+### Requirement (catalog)
+
+Record material architecture decisions, alternatives, constraints, consequences, owners and status with links to implementation; compare the current active configuration and code to accepted decisions. Capture material drift, intentional exceptions, superseded decisions and unresolved assumptions. Use documentation proportionate to project size and risk.
+
+### Rationale
+
+Architectural intent becomes unreliable when decisions live only in chats, obsolete diagrams or agent memory. Recording why a decision was made, its constraints and its implementation makes future changes reviewable without prescribing a particular documentation system or demanding bureaucracy for small changes.
+
+### Engineering principles
+
+- Accountable decisions
+- Living documentation
+- Traceability
+- Explicit exceptions
+
+### Implementation guidance
+
+- Use concise architecture decision records or an equivalent durable record for consequential choices; include the owner, context, alternatives, constraints, decision, implications and what would trigger reevaluation.
+- Before approving a material topology, technology, ownership or infrastructure change, explain the consequences to the responsible owner in accessible language and link the decision to the candidate.
+- During assessment compare the latest accepted record with actual source, manifests and deployed configuration where separately authorized. Distinguish proposed or superseded designs from active implementation.
+
+### Anti-patterns
+
+- Treating a historical diagram, prompt or roadmap as proof of the active architecture.
+- Allowing undocumented consequential changes or demanding formal ADRs for every trivial edit; treating missing evidence as proof that a particular design is wrong.
+
+### Verification scenarios
+
+- **Scenario:** Compare an accepted single-source-of-truth design with active implementation paths and any current exceptions.
+  - **Expected outcome:** Material discrepancies are identified with source references or a justified and owned exception; uncertain coverage remains unverified.
+- **Scenario:** Review a simple project with a concise design note rather than a formal ADR directory.
+  - **Expected outcome:** A suitable durable and reviewable record may satisfy the requirement; no document count or format is mandated.
+- **Scenario:** An old diagram describes a service no longer reachable, while current code and a superseding decision show its removal.
+  - **Expected outcome:** The superseded record is not counted as active drift when clearly identified and consistent with current evidence.
+
+### Expected evidence (catalog)
+
+Revision-linked decision record or concise design rationale, active implementation/configuration references and comparison against accepted material decisions; named decision owner, justified exceptions, follow-up and unresolved discrepancies.
+
+## ARCH-008
+
+**Capacity and operational sustainability design** · Control revision 1
+
+- **Applicability:** Universal
+- **Minimum evidence scope:** repository · **Blocking:** no
+- **Informative influences:** [SRE](https://sre.google/), [DORA](https://dora.dev/)
+
+### Requirement (catalog)
+
+Define anticipated workload, data growth, availability, resource and operating constraints for supported use; map material architecture choices to those needs, identify bottlenecks, operating responsibilities and cost/recovery trade-offs, and record when capacity or infrastructure should be reevaluated. Distinguish assumptions from measured results and identify verification required for scalability or reliability claims.
+
+### Rationale
+
+An architecture is only useful if its owner can operate and recover it within the supported workload and budget. A small project may need little infrastructure; a high-consequence project may need expensive safeguards. Neither future growth aspirations nor a current small user count prove capacity or justify premature distribution.
+
+### Engineering principles
+
+- Right-sized capacity
+- Operational sustainability
+- Evidence before scaling
+- Evolutionary planning
+
+### Implementation guidance
+
+- Declare current and intended workload, acceptable downtime/data loss where relevant, latency and resource constraints, operating budget and who maintains each material dependency. For a small library or static project, document its limited operational obligations.
+- Identify likely saturation and failure boundaries; document a proportionate scaling path or why one is not needed and the measurements or triggers that would change the decision.
+- Use PERF-001 and PERF-002 for measured workload and resource-limit behavior, DEP-003 and DATA-003 for recovery where applicable, and OBS-001 for live monitoring; a repository-level design pass does not establish their runtime outcomes.
+
+### Anti-patterns
+
+- Claiming unlimited scalability from using containers, managed services or microservices; treating forecast traffic as a measured bottleneck.
+- Ignoring operator time, service costs, backups or dependency failures when comparing designs, or requiring high-availability infrastructure for every low-consequence project.
+
+### Verification scenarios
+
+- **Scenario:** Compare a small static site with a high-volume processing service and their respective operating needs.
+  - **Expected outcome:** Each can pass the design requirement with proportionate documented obligations and bounded assumptions; capacity proof is separate.
+- **Scenario:** A service adds expensive infrastructure to address a suspected bottleneck without identifying the constrained resource or budget.
+  - **Expected outcome:** Record the unsupported rationale and proposed measurement; confirmed mismatch with constraints is a finding, not a guess about future demand.
+- **Scenario:** Review a documented scale-up plan without an authorized load test.
+  - **Expected outcome:** Adjudicate the design record separately; actual performance and scalability remain unverified where measurement is missing.
+
+### Expected evidence (catalog)
+
+Repository-linked workload and operational assumptions, relevant topology/resource constraints, component ownership and cost/recovery implications, growth or reassessment triggers and planned supporting measurements; distinguish measured evidence from estimates and unsupported claims.
