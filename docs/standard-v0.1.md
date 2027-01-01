@@ -76,6 +76,8 @@ The Python reference implementation is deliberately small and does not constrain
 
 ## Benchmark policy and next work
 
+See the draft [benchmark fixture policy](benchmark-fixture-policy.md) and its bounded first-party corpus. They distinguish policy verification, actual synthetic behavior, reviewer calibration and unmeasured scanner accuracy.
+
 Use synthetic known-good and seeded known-bad fixtures, then sanitized historical examples only with authorization. Include missing/ambiguous evidence, unsupported stacks and false-positive cases. Measure detection precision, recall, coverage and repeatability by control, and record adjudication limitations. The policy unit tests validate aggregation behavior, not scanner detection accuracy. A real benchmark suite and calibration remain future work.
 
 Before a versioned release, review reference versions, licensing and the full publication surface for private source references. No customer data or private implementation should be emitted. No claims of external accreditation or legal compliance.
