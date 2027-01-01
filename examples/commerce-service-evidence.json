@@ -1,0 +1,113 @@
+{
+  "framework_version": "0.1.0-draft",
+  "subject": {
+    "repository": "synthetic/commerce-service",
+    "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "assessment_scope": "verified",
+  "assessed_at": "2026-12-30T20:00:00Z",
+  "synthetic": true,
+  "profile_label": "Subscription commerce service (fictional)",
+  "capabilities": {
+    "http_api": {
+      "state": "present",
+      "basis": "Fictional capability declaration: Tenant-scoped billing, background reconciliation and external fulfillment; no autonomous agent execution."
+    },
+    "authentication": {
+      "state": "present",
+      "basis": "Fictional capability declaration: Tenant-scoped billing, background reconciliation and external fulfillment; no autonomous agent execution."
+    },
+    "multi_tenant": {
+      "state": "present",
+      "basis": "Fictional capability declaration: Tenant-scoped billing, background reconciliation and external fulfillment; no autonomous agent execution."
+    },
+    "persistent_data": {
+      "state": "present",
+      "basis": "Fictional capability declaration: Tenant-scoped billing, background reconciliation and external fulfillment; no autonomous agent execution."
+    },
+    "payments": {
+      "state": "present",
+      "basis": "Fictional capability declaration: Tenant-scoped billing, background reconciliation and external fulfillment; no autonomous agent execution."
+    },
+    "async_jobs": {
+      "state": "present",
+      "basis": "Fictional capability declaration: Tenant-scoped billing, background reconciliation and external fulfillment; no autonomous agent execution."
+    },
+    "external_writes": {
+      "state": "present",
+      "basis": "Fictional capability declaration: Tenant-scoped billing, background reconciliation and external fulfillment; no autonomous agent execution."
+    },
+    "agentic_ai": {
+      "state": "absent",
+      "basis": "Fictional capability declaration: Tenant-scoped billing, background reconciliation and external fulfillment; no autonomous agent execution."
+    },
+    "user_input": {
+      "state": "present",
+      "basis": "Fictional capability declaration: Tenant-scoped billing, background reconciliation and external fulfillment; no autonomous agent execution."
+    },
+    "runtime_service": {
+      "state": "present",
+      "basis": "Fictional capability declaration: Tenant-scoped billing, background reconciliation and external fulfillment; no autonomous agent execution."
+    },
+    "user_scoped_data": {
+      "state": "present",
+      "basis": "Fictional declaration: records are scoped to their owners."
+    }
+  },
+  "evidence": [
+    {
+      "id": "simulation-1",
+      "control_id": "DATA-006",
+      "control_version": 1,
+      "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "scope": "verified",
+      "kind": "behavioral_test",
+      "environment": "fictional isolated fixture",
+      "locator": "fixture://commerce-service/DATA-006",
+      "assertion": "Assume a delayed fulfillment update reactivates an ended subscription.",
+      "outcome": "fail",
+      "limitations": [
+        "Hypothetical adjudication only; no application, source inspection, or behavioral test was executed."
+      ],
+      "observed_at": "2026-12-30T20:00:00Z",
+      "valid_until": "2026-12-30T20:00:00Z",
+      "freshness_basis": "Synthetic fixture; valid only at the illustrative assessment instant."
+    },
+    {
+      "id": "simulation-2",
+      "control_id": "REL-007",
+      "control_version": 1,
+      "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "scope": "verified",
+      "kind": "behavioral_test",
+      "environment": "fictional isolated fixture",
+      "locator": "fixture://commerce-service/REL-007",
+      "assertion": "Assume repeated checkout and overlapping fulfillment requests produce one external order and one local entitlement.",
+      "outcome": "pass",
+      "limitations": [
+        "Hypothetical adjudication only; no application, source inspection, or behavioral test was executed."
+      ],
+      "observed_at": "2026-12-30T20:00:00Z",
+      "valid_until": "2026-12-30T20:00:00Z",
+      "freshness_basis": "Synthetic fixture; valid only at the illustrative assessment instant."
+    },
+    {
+      "id": "simulation-3",
+      "control_id": "DATA-005",
+      "control_version": 1,
+      "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "scope": "repository",
+      "kind": "source_review",
+      "environment": "fictional isolated fixture",
+      "locator": "fixture://commerce-service/DATA-005",
+      "assertion": "Assume a payment event handler is present; signature, ordering and reconciliation behavior are not demonstrated.",
+      "outcome": "observed",
+      "limitations": [
+        "Hypothetical adjudication only; no application, source inspection, or behavioral test was executed."
+      ],
+      "observed_at": "2026-12-30T20:00:00Z",
+      "valid_until": "2026-12-30T20:00:00Z",
+      "freshness_basis": "Synthetic fixture; valid only at the illustrative assessment instant."
+    }
+  ]
+}

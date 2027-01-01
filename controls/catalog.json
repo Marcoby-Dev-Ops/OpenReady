@@ -16,6 +16,7 @@
     "http_api",
     "authentication",
     "multi_tenant",
+    "user_scoped_data",
     "persistent_data",
     "payments",
     "async_jobs",
@@ -111,19 +112,21 @@
     },
     {
       "id": "SEC-005",
-      "version": 1,
+      "version": 3,
       "domain": "security",
       "title": "Tenant and owner isolation",
       "severity": "critical",
       "blocking": true,
       "applies_when": {
-        "all_of": [
-          "multi_tenant"
+        "all_of": [],
+        "any_of": [
+          "multi_tenant",
+          "user_scoped_data"
         ]
       },
       "minimum_scope": "verified",
-      "requirement": "Prove authorized reads/writes and denial of foreign record access, guessed IDs, indirect links and derived counts across distinct tenants.",
-      "expected_evidence": "Two-tenant synthetic fixture, REST/UI/worker coverage as applicable, no disclosure or mutation.",
+      "requirement": "Prove authorized reads and writes and denial of foreign records, guessed IDs, indirect links and derived counts across all applicable tenant and user ownership boundaries, including single-tenant multi-user products. Cover direct requests, background jobs, live events, caches and secondary indexes where present; exercise revocation and independent data-layer safeguards where the risk warrants them.",
+      "expected_evidence": "Positive and negative tests with independent principals across every applicable tenant and user ownership boundary; exercise multiple memberships if supported. Inventory direct and indirect access paths, prove no foreign disclosure or mutation, and document independent data-layer safeguards and limitations.",
       "inspired_by": [
         "ASVS"
       ]
@@ -167,7 +170,7 @@
     },
     {
       "id": "SEC-008",
-      "version": 1,
+      "version": 2,
       "domain": "security",
       "title": "Session and account lifecycle",
       "severity": "high",
@@ -178,8 +181,8 @@
         ]
       },
       "minimum_scope": "verified",
-      "requirement": "Test logout, credential replacement and account-linking/role changes so stale or mismatched authority cannot remain valid.",
-      "expected_evidence": "Synthetic session lifecycle negative and positive tests.",
+      "requirement": "Test logout, credential replacement and account-linking/role changes so stale or mismatched authority cannot remain valid. Where delegated connections exist, bind authority to the specific connected identity, scope and credential generation; reject stale refresh, reconnect and revocation races across applicable access paths.",
+      "expected_evidence": "Session and account lifecycle tests including concurrent replacement/revocation where supported; verify stale grants or tokens cannot access the replacement identity or revive revoked access. Record scope and excluded paths.",
       "inspired_by": [
         "ASVS"
       ]
@@ -202,6 +205,27 @@
       "inspired_by": [
         "AI-RMF",
         "OWASP-AGENT"
+      ]
+    },
+    {
+      "id": "SEC-010",
+      "version": 1,
+      "domain": "security",
+      "title": "Visibility and disclosure boundaries",
+      "severity": "high",
+      "blocking": true,
+      "applies_when": {
+        "all_of": [
+          "authentication",
+          "persistent_data"
+        ]
+      },
+      "minimum_scope": "verified",
+      "requirement": "Define private, shared and privileged data visibility according to declared roles and ownership. Sharing, retrieval, derived summaries, exports and third-party transmission must honor the same policy where present; deny unauthorized changes to visibility and prevent automated inference from granting permission.",
+      "expected_evidence": "Role/ownership matrix and positive/negative visibility tests across supported read, write, sharing and derived-data paths; verify explicit permission for visibility changes and non-disclosure of restricted data.",
+      "inspired_by": [
+        "ASVS",
+        "AI-RMF"
       ]
     },
     {
@@ -246,7 +270,7 @@
     },
     {
       "id": "DATA-003",
-      "version": 1,
+      "version": 3,
       "domain": "data_integrity",
       "title": "Verified recovery",
       "severity": "critical",
@@ -257,8 +281,8 @@
         ]
       },
       "minimum_scope": "operational",
-      "requirement": "Rehearse recovery from actual approved backup material in an isolated environment; compare scoped records and document missing items and recovery time.",
-      "expected_evidence": "Backup identity, restore transcript, record checksums and limitations; never restore into production.",
+      "requirement": "Rehearse recovery from actual approved backup material in an isolated environment; compare scoped records and associated artifacts, verify ownership and retained links, account for missing items, and document recovery time and data-loss limits.",
+      "expected_evidence": "Authorized restore record in a disposable, isolated environment (never restore into production for a test), before/after comparison using scoped counts and identities or integrity checks, access checks on restored data and documented missing material, recovery duration and limitations.",
       "inspired_by": [
         "SRE"
       ]
@@ -303,8 +327,48 @@
       ]
     },
     {
-      "id": "REL-001",
+      "id": "DATA-006",
       "version": 1,
+      "domain": "data_integrity",
+      "title": "Authoritative record lifecycle",
+      "severity": "high",
+      "blocking": true,
+      "applies_when": {
+        "all_of": [
+          "persistent_data"
+        ]
+      },
+      "minimum_scope": "verified",
+      "requirement": "Define valid material state transitions and authority for each field or decision. Reject stale transitions and preserve permitted local overrides; where external providers supply authoritative state, reconcile updates according to ownership rather than completion order. Prevent replaced or ended records from being unintentionally reactivated.",
+      "expected_evidence": "State-transition and precedence matrix with executable scenarios covering invalid or stale transitions, replacement/termination where supported, and local versus upstream authority where applicable; compare resulting records.",
+      "inspired_by": [
+        "SSDF",
+        "SRE"
+      ]
+    },
+    {
+      "id": "DATA-007",
+      "version": 1,
+      "domain": "data_integrity",
+      "title": "Record and artifact identity",
+      "severity": "high",
+      "blocking": true,
+      "applies_when": {
+        "all_of": [
+          "persistent_data"
+        ]
+      },
+      "minimum_scope": "verified",
+      "requirement": "Resolve records and associated artifacts by stable authorized identities, not ambiguous display labels. Verify relationships, lifecycle and retention; when a referenced item is unavailable, report it explicitly rather than substituting another item. Preserve integrity through supported deletion, migration and recovery paths.",
+      "expected_evidence": "Tests for duplicate display labels, wrong-owner or missing references, and supported retention/deletion paths; compare identities and links and prove absent objects are not silently replaced. Where artifacts are not stored, test persistent record identity and relationships.",
+      "inspired_by": [
+        "ASVS",
+        "SSDF"
+      ]
+    },
+    {
+      "id": "REL-001",
+      "version": 2,
       "domain": "reliability",
       "title": "Visible outcomes",
       "severity": "high",
@@ -313,8 +377,8 @@
         "all_of": []
       },
       "minimum_scope": "verified",
-      "requirement": "Distinguish success, failure and uncertain outcomes for supported critical user journeys; never report success after a failed required commit.",
-      "expected_evidence": "Fault-injection and successful journey assertions against authoritative state.",
+      "requirement": "Distinguish durable success, failure, pending and uncertain outcomes for supported critical user journeys. Never report success after a failed required commit; distinguish completed external work from failed local recording so recovery does not repeat the action.",
+      "expected_evidence": "Tests of normal completion, refused writes, timeouts and persistence failures; verify displayed status against durable records or authoritative receipts and show a safe recovery path.",
       "inspired_by": [
         "SRE"
       ]
@@ -360,7 +424,7 @@
     },
     {
       "id": "REL-004",
-      "version": 1,
+      "version": 2,
       "domain": "reliability",
       "title": "Scheduled authorization parity",
       "severity": "critical",
@@ -372,8 +436,8 @@
         ]
       },
       "minimum_scope": "verified",
-      "requirement": "Recheck current actor/workspace and permissions at scheduled dispatch; revoked access cannot execute old authority.",
-      "expected_evidence": "Schedule, revoke and dispatch negative test plus allowed fixture.",
+      "requirement": "Recheck current actor or service authority, tenant scope and permissions at scheduled dispatch; revoked access cannot execute old authority. Where equivalent interactive and scheduled paths exist, demonstrate parity of authorization, isolation, durability, duplicate prevention and outcome reporting.",
+      "expected_evidence": "Paired interactive and scheduled scenarios where applicable, including revoked authority, interrupted work, conflicting dispatch and safe recovery; prove no unauthorized or duplicate effect and visibility of failure.",
       "inspired_by": [
         "ASVS",
         "SRE"
@@ -416,6 +480,45 @@
       "inspired_by": [
         "AI-RMF",
         "OWASP-AGENT"
+      ]
+    },
+    {
+      "id": "REL-007",
+      "version": 1,
+      "domain": "reliability",
+      "title": "Replay-safe external operations",
+      "severity": "high",
+      "blocking": true,
+      "applies_when": {
+        "all_of": [
+          "external_writes"
+        ]
+      },
+      "minimum_scope": "verified",
+      "requirement": "Protect consequential external mutations against concurrent requests, repeated client submissions and replayed inbound triggers where present, including synchronous entry points. Use durable operation identity or equivalent safeguards, including provider idempotency where supported.",
+      "expected_evidence": "Inject duplicate, overlapping and interrupted requests into applicable synchronous and asynchronous entry points; verify the authoritative external effect and local record counts, and document provider limitations.",
+      "inspired_by": [
+        "SRE",
+        "SSDF"
+      ]
+    },
+    {
+      "id": "REL-008",
+      "version": 1,
+      "domain": "reliability",
+      "title": "External outcome reconciliation",
+      "severity": "high",
+      "blocking": true,
+      "applies_when": {
+        "all_of": [
+          "external_writes"
+        ]
+      },
+      "minimum_scope": "verified",
+      "requirement": "Define reconciliation for external outcomes that cannot be confirmed locally, including response loss, delayed or out-of-order provider observations where applicable. Distinguish confirmed, failed and unresolved effects; never blindly repeat uncertain consequential actions.",
+      "expected_evidence": "Controlled provider doubles or authorized sandbox tests covering lost responses, delayed observations and reconciliation; compare authoritative external and local records, verify uncertainty remains visible and retries do not duplicate effects.",
+      "inspired_by": [
+        "SRE"
       ]
     },
     {
@@ -560,6 +663,24 @@
       ]
     },
     {
+      "id": "DEP-005",
+      "version": 1,
+      "domain": "deployment",
+      "title": "Release artifact integrity",
+      "severity": "high",
+      "blocking": true,
+      "applies_when": {
+        "all_of": []
+      },
+      "minimum_scope": "verified",
+      "requirement": "Establish a traceable relationship between the reviewed revision, resolved dependencies and the artifact promoted for deployment; verify integrity at promotion and reject unintended substitution. Use mechanism appropriate to the build and distribution model.",
+      "expected_evidence": "Reproducible release manifest or equivalent artifact identity, dependency inventory and verification of the candidate artifact against the intended revision; demonstrate rejection of mismatched artifacts in an isolated release path.",
+      "inspired_by": [
+        "SSDF",
+        "SCORECARD"
+      ]
+    },
+    {
       "id": "ARCH-001",
       "version": 1,
       "domain": "architecture",
@@ -596,7 +717,7 @@
     },
     {
       "id": "ARCH-003",
-      "version": 1,
+      "version": 2,
       "domain": "architecture",
       "title": "Centralized critical invariants",
       "severity": "medium",
@@ -605,8 +726,8 @@
         "all_of": []
       },
       "minimum_scope": "repository",
-      "requirement": "Trace shared critical policies to owning layers and flag conflicting or duplicated definitions.",
-      "expected_evidence": "Source-linked invariant and call-site analysis, with unresolved paths reported.",
+      "requirement": "Trace shared critical policies to owning layers and flag conflicting or duplicated definitions across routes, callbacks, background jobs and administrative paths. A single invariant must have consistent outcomes regardless of entry point; document exceptions explicitly.",
+      "expected_evidence": "Inventory and trace of policy owners and all applicable entry points, showing consistent rules or documented discrepancies; source review is not behavioral proof.",
       "inspired_by": [
         "SSDF",
         "ASVS"
@@ -777,20 +898,19 @@
     },
     {
       "id": "GOV-002",
-      "version": 1,
+      "version": 3,
       "domain": "governance",
       "title": "Informed approval for consequential actions",
       "severity": "critical",
       "blocking": true,
       "applies_when": {
         "all_of": [
-          "external_writes",
-          "agentic_ai"
+          "external_writes"
         ]
       },
       "minimum_scope": "verified",
-      "requirement": "Bind approvals to the exact action, destination, content, account and consequences; refuse modified or stale authority.",
-      "expected_evidence": "Synthetic approve/deny/change/revoke and concurrent-dispatch tests.",
+      "requirement": "Inventory externally consequential action types; independently review their risk classification and who or what may authorize each. The highest-risk permitted class requires explicit informed approval; if high-risk actions are prohibited, demonstrate their denial and justify the classification. Only routine, bounded actions may use standing authorization. Bind authorization to the exact action, destination, material content, account, scope and consequences; recheck at dispatch and reject modified, expired or revoked authority.",
+      "expected_evidence": "Reviewed action inventory and risk/authority matrix covering both permitted and prohibited actions, with explicit approval for the highest-risk permitted class or verified denial of high-risk actions where genuinely unsupported. Exercise allowed, denied, changed-input, revoked-authority and replay scenarios. Prove routine standing grants cannot authorize higher-risk actions or exceed their bounds.",
       "inspired_by": [
         "OWASP-AGENT",
         "AI-RMF"
@@ -832,6 +952,26 @@
       "inspired_by": [
         "AI-RMF",
         "OWASP-AGENT"
+      ]
+    },
+    {
+      "id": "GOV-005",
+      "version": 1,
+      "domain": "governance",
+      "title": "Risk-based operational acceptance",
+      "severity": "high",
+      "blocking": true,
+      "applies_when": {
+        "all_of": [
+          "runtime_service"
+        ]
+      },
+      "minimum_scope": "operational",
+      "requirement": "Define risk-appropriate operational acceptance criteria for supported critical workflows, including observation period or representative sample, failure thresholds and accountable approval. Record actual results and limitations; a material blocking regression invalidates the affected acceptance evidence until requalified.",
+      "expected_evidence": "Dated operational observation with declared criteria, scope, sample or window, result denominators, incidents and remediation, and recorded disposition by the release authority. No universal observation period is implied.",
+      "inspired_by": [
+        "SRE",
+        "DORA"
       ]
     }
   ]

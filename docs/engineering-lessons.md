@@ -15,4 +15,6 @@ OpenReady distills practical experience from building internal software into gen
 | Verify changes before release | Check builds, schema and migration consistency, database behavior and user journeys in authorized isolated environments. |
 | Enforce execution safety | Validate that test workflows target authorized non-production environments before any execution. |
 
+Additional cross-product lessons: distinguish authoritative record lifecycle from the transport that delivers updates; resolve objects by stable identity; apply visibility policy to derived data; treat uncertain external effects as a reconciliation problem; bind authority to specific credential generations and actions; and require risk-appropriate operational acceptance evidence. These are expressed as shared guarantees rather than product-specific implementation mandates. See [capability-based application](capability-based-application.md) for worked synthetic examples.
+
 Use established public references and synthetic or deliberately sanitized fixtures to translate these lessons into portable controls. Never include private source code, repository locations, customer records, credentials, identifying incident details or unresolved vulnerability specifics. Validate each control independently; experience informs the design but does not replace evidence.

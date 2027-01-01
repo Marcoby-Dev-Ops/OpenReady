@@ -8,12 +8,12 @@
 | Control catalog | 0.1.0-draft |
 | Actual verdict | example_only |
 | Simulated verdict | blocked |
-| Verified evidence coverage | 2.5/100 |
+| Verified evidence coverage | 2.0/100 |
 | Verified controls | 1 |
 | Failed controls | 1 |
 | Observed controls | 1 |
-| Unverified controls | 30 |
-| Not applicable controls | 10 |
+| Unverified controls | 35 |
+| Not applicable controls | 12 |
 
 The fictional confirmed exposed credential is a blocking finding (SEC-001); the release procedure is the one positively established source requirement (DEP-002); tenant isolation is only observed (SEC-005). Even if the fictional repository had no failed control, repository inspection alone would not establish production readiness.
 
