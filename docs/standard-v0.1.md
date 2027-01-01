@@ -9,6 +9,10 @@ This is a proposed evidence protocol, not an approved public standard or a certi
 - [Reference policy evaluator](../tools/evaluate.py): validates bundle structure, cross-references and scoring; no repository access, AI, scanning, execution or production integration.
 - [Synthetic evidence example](../examples/repository-evidence.json): explicitly fictional source-only assessment. Use it to learn the report semantics, never as a real readiness claim.
 
+## Informative companion guidance
+
+The [Control Handbook](control-handbook/README.md) explains rationale, principles, implementation choices, anti-patterns and example verification scenarios for every control. Its [structured guidance](../controls/guidance.json) is bound to each catalog control version and definition; it does not alter the authoritative catalog, scoring, evidence requirements or release decisions. See the [founder review and development trace guide](control-handbook/founder-review.md) for reviewable AI-assisted development.
+
 ## Capability selection
 
 For each defined capability record present, absent or unknown, and the basis for that declaration. A repository-discovery adapter will eventually generate candidate declarations from active source; a reviewer must confirm them. All capabilities in `all_of` must be present; if an optional nonempty `any_of` list is specified, at least one listed alternative must be present. An absent required prerequisite, or all alternatives explicitly absent, makes the control non-applicable with the reasons retained. Otherwise an unknown required prerequisite or unknown alternative leaves scope unresolved, even when another alternative is present: verification must cover every material boundary. Empty `all_of` with no `any_of` is universal. Evidence conflicting with non-applicability is rejected rather than silently discarded. `user_scoped_data` means resources or access paths scoped to an individual owner or user, including single-tenant products. New assessments must declare it; a legacy draft bundle omitting it is treated as unknown with an explicit basis, not as absent. The original bundle is not rewritten.
@@ -61,6 +65,7 @@ python -m venv .venv
 # Activate the virtual environment for your shell.
 python -m pip install -r requirements-dev.txt
 python tools/evaluate.py --validate-catalog
+python tools/render_handbook.py --check
 python -m unittest discover -s tests -v
 python tools/evaluate.py examples/repository-evidence.json
 ```

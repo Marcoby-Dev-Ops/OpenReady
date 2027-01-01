@@ -6,6 +6,8 @@ Track implementation in the [public GitHub milestones](https://github.com/Marcob
 
 - Define scope, evidence schema, control schema, applicability rules, severity, mandatory gates and maturity model.
 - Extract about 30–50 candidate controls from engineering lessons. Map to established public frameworks and define expected evidence.
+- Provide an informative Control Handbook with version-bound engineering rationale, implementation guidance, anti-patterns and verification scenarios for every draft control. Include a founder-facing AI development and independent review workflow; validate completeness and generated documentation.
+- Evaluate development provenance and change economy as candidate extensions or refinements; do not claim instrumentation or complexity scoring before validation.
 - Establish a sanitized benchmark fixture policy and publish named limitations.
 - Calibrate the draft against sanitized or synthetic reproductions of historical engineering defects and known-good examples; keep private code and customer details private.
 - Verify publication readiness and reference versions before versioned releases. Keep all public development surfaces, including Git history, branches, tags, issues, pull requests and release artifacts, free of private project data and references.

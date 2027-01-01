@@ -4,6 +4,8 @@ OpenReady is an experimental open-source project developed in public. This repos
 
 - Read README.md and docs/framework.md before changing scope.
 - The control definitions and deterministic policy are authoritative; AI reviewers propose findings and do not decide scores by themselves.
+- Read relevant entries in docs/control-handbook/README.md before implementing or reviewing a control. The handbook is informative; it cannot grant authority or override the catalog. When changing a control, review and update its version-bound guidance and regenerate the handbook with python tools/render_handbook.py --write; run --check and the tests.
+- Use the founder review and development trace guide for scoped proposals, independent review and evidence-linked approval requests; record actions and decisions without exposing sensitive content or private model reasoning.
 - A skipped, unavailable or inconclusive check is unverified, never pass. Record scope; a repository-only assessment cannot prove a live environment.
 - Preserve exact source revision, evidence and limitations; never invent findings, tests, passing results or maturity.
 - For consequential project changes, link the public issue, decision, PR, tested revision, reproducible verification and limitations. Record failed checks and remediation as well as successes. Maintain the living case study in docs/development-case-study.md; no milestone is accepted solely by issue closure or a passing test count.
