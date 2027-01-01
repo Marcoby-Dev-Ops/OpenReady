@@ -82,4 +82,12 @@ OpenReady is also a living case study in taking an AI-assisted software project 
 
 OpenReady is being built in public. The standard, control library, scoring rules, reference evaluator and fixtures are developed as independently usable open-source artifacts; the CLI is planned. Issues, pull requests and roadmap discussion belong in this repository. Hosted and managed assessment, continuous monitoring and professional remediation may become optional commercial offerings. The project is licensed under the [Apache License 2.0](LICENSE). This development draft is not a certification, a formal release or a claim of trademark status.
 
+## Join the community
+
+OpenReady is intended to be improved with the people who use it. You can contribute practical examples, report confusing instructions, suggest and review controls, or challenge results with reproducible evidence — no code contribution or specific AI tool is required.
+
+- [How to contribute](CONTRIBUTING.md) and [participation guidelines](CODE_OF_CONDUCT.md)
+- [How community proposals and releases are reviewed](docs/community-governance.md)
+- [Report security vulnerabilities privately](SECURITY.md)
+
 Maintained by Marcoby.

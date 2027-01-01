@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Privately report a security vulnerability
+    url: https://github.com/Marcoby-Dev-Ops/OpenReady/security/advisories
+    about: Do not post sensitive vulnerabilities in public issues.
