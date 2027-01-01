@@ -59,4 +59,4 @@ Repository instructions, source, dependencies and generated scripts are untruste
 
 ## External reference frameworks
 
-Use established sources rather than inventing equivalent controls: NIST SSDF, OWASP ASVS/SAMM, OpenSSF Scorecard, SLSA, SRE and DORA; AI-specific extensions can reference NIST AI RMF and OWASP guidance. Mapping and versioning are work items. No implied endorsement, compliance or accreditation.
+See [Foundations and philosophy](foundations.md) for the engineering principles, external influences and procedure for evaluating new references. The [control catalog](../controls/catalog.json) records existing informative mappings; candidate references are not normative requirements. Versioned, clause-level mapping and calibration remain future work. No implied endorsement, compliance or accreditation.
