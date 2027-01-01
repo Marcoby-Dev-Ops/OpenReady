@@ -16,7 +16,7 @@ from jsonschema import Draft202012Validator, FormatChecker, ValidationError
 
 ROOT = Path(__file__).resolve().parents[1]
 SCOPES = {"repository": 0, "verified": 1, "operational": 2}
-TIMESTAMP = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$")
+TIMESTAMP = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:\d{2})$")
 KINDS = {
     "repository": {"source_review", "static_scan"},
     "verified": {"behavioral_test"},
@@ -62,13 +62,22 @@ def validate_catalog(catalog):
 
 
 def applicability(control, capabilities):
-    needed = control["applies_when"]["all_of"]
+    rule = control["applies_when"]
+    needed = rule["all_of"]
+    alternatives = rule.get("any_of", [])
     absent = [key for key in needed if capabilities[key]["state"] == "absent"]
     unknown = [key for key in needed if capabilities[key]["state"] == "unknown"]
+    alternative_states = [capabilities[key]["state"] for key in alternatives]
     if absent:
         return "not_applicable", absent
+    if alternatives and all(state == "absent" for state in alternative_states):
+        return "not_applicable", alternatives
+    if "unknown" in alternative_states:
+        # Even if another alternative is present, a material ownership surface
+        # remains unresolved. Do not award verification for only known paths.
+        unknown.extend(alternatives)
     if unknown:
-        return "unresolved", unknown
+        return "unresolved", list(dict.fromkeys(unknown))
     return "applicable", []
 
 
@@ -77,43 +86,73 @@ def digest(value):
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 
+def parse_timestamp(timestamp, label):
+    if not TIMESTAMP.fullmatch(timestamp):
+        raise ValueError(f"{label} must be an ISO 8601 timestamp with explicit timezone")
+    try:
+        parsed = datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
+        if timestamp[-1] != "Z" and (int(timestamp[-2:]) > 59 or int(timestamp[-5:-3]) > 23):
+            raise ValueError("invalid offset")
+        return parsed
+    except ValueError as error:
+        raise ValueError(f"{label} has an invalid date, time or timezone") from error
+
+
+def evidence_freshness(evidence, assessed_at):
+    if "observed_at" not in evidence:
+        return "missing"
+    observed_at = parse_timestamp(evidence["observed_at"], f"{evidence['id']}: observed_at")
+    valid_until = parse_timestamp(evidence["valid_until"], f"{evidence['id']}: valid_until")
+    if observed_at > assessed_at:
+        raise ValueError(f"{evidence['id']}: observation is after assessment")
+    if valid_until < observed_at:
+        raise ValueError(f"{evidence['id']}: validity ends before observation")
+    return "stale" if assessed_at > valid_until else "current"
+
+
 def evaluate(catalog, bundle):
     by_id = validate_catalog(catalog)
     validate_schema(bundle, "evidence-bundle.schema.json")
-    timestamp = bundle["assessed_at"]
-    if not TIMESTAMP.fullmatch(timestamp):
-        raise ValueError("assessed_at must be an ISO 8601 timestamp with explicit timezone")
-    try:
-        datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
-        if timestamp[-1] != "Z" and (int(timestamp[-2:]) > 59 or int(timestamp[-5:-3]) > 23):
-            raise ValueError("invalid offset")
-    except ValueError as error:
-        raise ValueError("assessed_at has an invalid date, time or timezone") from error
+    assessed_at = parse_timestamp(bundle["assessed_at"], "assessed_at")
     if bundle["framework_version"] != catalog["version"]:
         raise ValueError("framework version mismatch")
+    capabilities = dict(bundle["capabilities"])
+    # Older draft bundles did not declare the new user ownership capability.
+    # Preserve the input digest and treat the missing declaration as unknown.
+    capabilities.setdefault("user_scoped_data", {
+        "state": "unknown",
+        "basis": "Missing from legacy draft bundle; explicit discovery required.",
+    })
     evidence_by_control = defaultdict(list)
+    freshness = {}
     seen = set()
     for e in bundle["evidence"]:
         if e["id"] in seen:
             raise ValueError(f"duplicate evidence ID: {e['id']}")
         seen.add(e["id"])
         control = by_id.get(e["control_id"])
-        if not control or e["control_version"] != control["version"]:
-            raise ValueError(f"{e['id']}: unknown control or version")
+        if not control:
+            raise ValueError(f"{e['id']}: unknown control {e['control_id']}")
+        if e["control_version"] < control["version"]:
+            raise ValueError(f"{e['id']}: superseded control version {e['control_version']} for {control['id']}; current version {control['version']} requires re-adjudication")
+        if e["control_version"] > control["version"]:
+            raise ValueError(f"{e['id']}: unsupported newer control version {e['control_version']} for {control['id']}; current version {control['version']}")
         if e["revision"] != bundle["subject"]["revision"]:
             raise ValueError(f"{e['id']}: evidence revision mismatch")
         if SCOPES[e["scope"]] > SCOPES[bundle["assessment_scope"]]:
             raise ValueError(f"{e['id']}: evidence exceeds assessment scope")
         if e["kind"] not in KINDS[e["scope"]]:
             raise ValueError(f"{e['id']}: evidence method does not match scope")
-        if applicability(control, bundle["capabilities"])[0] == "not_applicable":
+        if applicability(control, capabilities)[0] == "not_applicable":
             raise ValueError(f"{e['id']}: evidence conflicts with declared non-applicability")
+        freshness[e["id"]] = evidence_freshness(e, assessed_at)
         evidence_by_control[control["id"]].append(e)
 
     results = []
     for c in catalog["controls"]:
-        applicable, reasons = applicability(c, bundle["capabilities"])
+        applicable, reasons = applicability(c, capabilities)
         evidence = evidence_by_control[c["id"]]
+        current_evidence = [e for e in evidence if freshness[e["id"]] == "current"]
         if applicable == "not_applicable":
             state = "not_applicable"
         elif any(e["outcome"] == "fail" for e in evidence):
@@ -121,9 +160,9 @@ def evaluate(catalog, bundle):
             state = "failed"
         elif applicable == "unresolved":
             state = "unverified"
-        elif any(e["outcome"] == "pass" and SCOPES[e["scope"]] >= SCOPES[c["minimum_scope"]] for e in evidence):
+        elif any(e["outcome"] == "pass" and SCOPES[e["scope"]] >= SCOPES[c["minimum_scope"]] for e in current_evidence):
             state = "verified"
-        elif any(e["outcome"] in ("pass", "observed") for e in evidence):
+        elif any(e["outcome"] in ("pass", "observed") for e in current_evidence):
             state = "observed"
         else:
             state = "unverified"
@@ -136,9 +175,10 @@ def evaluate(catalog, bundle):
             "blocking": c["blocking"],
             "minimum_scope": c["minimum_scope"],
             "applicability": applicable,
-            "applicability_basis": {key: bundle["capabilities"][key] for key in reasons},
+            "applicability_basis": {key: capabilities[key] for key in reasons},
             "state": state,
             "evidence_ids": [e["id"] for e in evidence],
+            "evidence_freshness": {e["id"]: freshness[e["id"]] for e in evidence},
             "expected_evidence": c["expected_evidence"],
         })
 
@@ -175,7 +215,7 @@ def evaluate(catalog, bundle):
         "assessed_at": bundle["assessed_at"],
         "synthetic": bundle["synthetic"],
         "profile_label": bundle["profile_label"],
-        "capabilities": bundle["capabilities"],
+        "capabilities": capabilities,
         "verdict": "example_only" if bundle["synthetic"] else verdict,
         "simulated_verdict": verdict if bundle["synthetic"] else None,
         "verified_evidence_score": round(float(100 * earned / effective_weight), 2) if effective_weight else None,
@@ -189,7 +229,7 @@ def evaluate(catalog, bundle):
         "limitations": [
             "This reference evaluator aggregates declared, adjudicated evidence; it does not scan repositories, detect capabilities, inspect artifacts, or authenticate evidence.",
             "A score is verified evidence coverage, not a security grade or certification. Operational eligibility still requires human review and calibrated criteria.",
-            "Availability of evidence, its freshness, scope and adequacy require independent review; historical failures must not be silently discarded.",
+            "Freshness is evaluated against the declared assessment time, not the current wall clock. Independent review must validate observed dates, risk-based validity windows, scope and adequacy; historical failures must not be silently discarded.",
         ],
     }
 

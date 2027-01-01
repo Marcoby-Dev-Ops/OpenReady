@@ -14,6 +14,10 @@ OpenReady grew out of our experience building internal software projects. We cre
 
 The framework draws on practical engineering concepts such as tenant authorization, payment idempotency, durable execution, negative testing, migration rehearsal, verified restoration, scheduled-job parity and truthful completion. Public examples use sanitized or synthetic fixtures, not customer data or private repository content.
 
+## Get started
+
+Use the [Starter Toolkit](QUICKSTART.md) to assess an existing project, plan a new project or govern AI-assisted changes. The [worked lifecycle exercise](examples/lifecycle-demo/README.md) demonstrates a real failing/passing synthetic test and an evidence-backed review. No automated target scanner or builder is included.
+
 ## Two modes
 
 - **Assess:** point the framework at an existing repository and produce a scoped, evidence-backed readiness report and remediation plan.
@@ -32,6 +36,17 @@ The first executable release focuses on assessing repositories. Build mode is a 
 7. Read-only by default. Treat repository content as untrusted. Never execute a repository or install its dependencies outside an explicitly authorized, isolated runner.
 8. Let users run the standard and reference tools independently of any proprietary product or platform.
 
+## Foundations and philosophy
+
+OpenReady makes proven software engineering practices accessible, measurable and actionable in the age of AI-assisted development. Our approach rests on four pillars:
+
+- **Established industry knowledge:** draw on NIST SSDF, OWASP ASVS and SAMM, OpenSSF Scorecard, SRE, DORA and AI risk and security guidance.
+- **Engineering fundamentals:** least privilege, defense in depth, simplicity, separation of concerns, data integrity, idempotency and recoverability.
+- **Evidence-driven engineering:** verify outcomes, test failure paths, record uncertainty and enforce mandatory release gates.
+- **Responsible AI-assisted development:** use AI to accelerate discovery and implementation without replacing deterministic policy, independent verification or human accountability.
+
+Read [Foundations and philosophy](docs/foundations.md) for the reasoning behind the framework, its current external influences, additional references under consideration and how inspiration becomes a measurable control. These references inform OpenReady's draft; they do not establish formal compliance or endorsement.
+
 ## Proposed experience
 
 ```sh
@@ -47,7 +62,7 @@ An assessment should show its scope, applicable controls, observed evidence, fai
 
 ## Draft v0.1 standard
 
-The experimental control catalog, JSON schemas, reference evidence evaluator, and synthetic example are defined in the [v0.1 standard](docs/standard-v0.1.md). This validates and aggregates **adjudicated evidence**, not repository code; the automated assessment CLI remains unimplemented.
+The experimental control catalog, JSON schemas, reference evidence evaluator, and synthetic example are defined in the [v0.1 standard](docs/standard-v0.1.md). This validates and aggregates **adjudicated evidence**, not repository code; the automated assessment CLI remains unimplemented. The [Control Handbook](docs/control-handbook/README.md) explains why each control matters and provides design, implementation and verification guidance for developers and AI agents.
 
 ## Building in public: the OpenReady case study
 
@@ -55,7 +70,9 @@ OpenReady is also a living case study in taking an AI-assisted software project 
 
 ## Project documents
 
+- [Foundations and philosophy](docs/foundations.md)
 - [Framework outline](docs/framework.md)
+- [Architecture and infrastructure decision guide](docs/architecture-and-infrastructure.md)
 - [Draft v0.1 standard](docs/standard-v0.1.md)
 - [Development roadmap](docs/roadmap.md)
 - [Engineering lessons](docs/engineering-lessons.md)

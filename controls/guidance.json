@@ -1,0 +1,1678 @@
+{
+  "catalog_version": "0.1.0-draft",
+  "guidance": [
+    {
+      "control_id": "SEC-001",
+      "control_version": 1,
+      "control_sha256": "15a0a0f511428f9895f688657dab693a0fc8ff5df0e7d801499a5a7d54863f25",
+      "rationale": "A credential grants authority independently of where it is found. Removing it from the current branch does not undo prior exposure or invalidate copies.",
+      "principles": [
+        "Least privilege",
+        "secret lifecycle",
+        "defense in depth"
+      ],
+      "implementation_guidance": [
+        "Load secrets from approved runtime secret storage; keep placeholders in examples and exclude real values from tracked and generated artifacts.",
+        "Scan tracked content and reachable history using a trusted scanner; triage matches privately and coordinate revocation or rotation with the credential owner."
+      ],
+      "anti_patterns": [
+        "Treating a deleted file or .gitignore rule as remediation of an already exposed credential.",
+        "Printing matched secrets in CI logs, issue descriptions or assessment evidence."
+      ],
+      "verification_scenarios": [
+        {
+          "scenario": "Review tracked files and reachable history using a timestamped scan with a synthetic positive fixture.",
+          "expected_outcome": "The scanner detects the synthetic match; real findings are adjudicated and redacted, and confirmed exposure has documented disposition."
+        },
+        {
+          "scenario": "Review a suspected historical exposure without retrieving or publishing secret values.",
+          "expected_outcome": "The owner has verified revocation/rotation or a documented unresolved finding remains."
+        }
+      ]
+    },
+    {
+      "control_id": "SEC-002",
+      "control_version": 1,
+      "control_sha256": "14398312ee8edf085a34bf6179a46386ce20cc40bfce98992309a66b60c9fc3c",
+      "rationale": "Third-party code executes within the application's trust boundary. A vulnerability list without resolved versions and context cannot establish which risks are present or accepted.",
+      "principles": [
+        "Supply chain risk management",
+        "Dependency hygiene",
+        "Risk-based remediation"
+      ],
+      "implementation_guidance": [
+        "Inventory actual production dependencies, including transitive packages, runtime images and supported versions where applicable.",
+        "Use maintained advisory sources; assess reachability and exploitability, remediate or document a time-bounded exception with an owner."
+      ],
+      "anti_patterns": [
+        "Scanning only declared top-level dependency ranges.",
+        "Treating a clean advisory scan as proof that no vulnerability exists; ignoring unsupported packages."
+      ],
+      "verification_scenarios": [
+        {
+          "scenario": "Compare the resolved production inventory against advisory results, including a synthetic vulnerable dependency.",
+          "expected_outcome": "The affected version is identified and its disposition is traceable."
+        },
+        {
+          "scenario": "Inspect a documented exception or unsupported dependency.",
+          "expected_outcome": "Risk, rationale, compensating measures and owner are explicit rather than silently excluded."
+        }
+      ]
+    },
+    {
+      "control_id": "SEC-003",
+      "control_version": 1,
+      "control_sha256": "81938f12e8131683ccac67c657f3410e59ce97da507bc08d49bc5c1d1c0ae8bb",
+      "rationale": "Identity is the first input to authority decisions. Accepting a forged, expired or revoked credential allows other controls to operate on a false identity.",
+      "principles": [
+        "Authentication before authorization",
+        "Fail closed",
+        "Credential lifecycle"
+      ],
+      "implementation_guidance": [
+        "Verify credentials using trusted, maintained mechanisms appropriate to the protocol; validate identity, validity and intended audience where relevant.",
+        "Establish how revocation and expiration become effective, including documented propagation limits; derive principal identity server-side."
+      ],
+      "anti_patterns": [
+        "Trusting client-supplied identity headers or decoding a token without verifying it.",
+        "Treating authentication as permission to access every resource."
+      ],
+      "verification_scenarios": [
+        {
+          "scenario": "Attempt requests with valid, invalid, expired and revoked synthetic credentials.",
+          "expected_outcome": "Only valid current credentials establish the intended principal within the documented revocation policy."
+        },
+        {
+          "scenario": "Use a valid credential for the wrong audience or resource scope where applicable.",
+          "expected_outcome": "It is denied or limited to its actual permitted scope, with no unauthorized access."
+        }
+      ]
+    },
+    {
+      "control_id": "SEC-004",
+      "control_version": 1,
+      "control_sha256": "6d488d91c915f3a7e573158cb2e6be9be5db7340b39990d55ff54ca33f9eb573",
+      "rationale": "Every reachable sensitive endpoint is an authority boundary, even if the UI never links to it. A missing or inconsistent policy can bypass otherwise correct business logic.",
+      "principles": [
+        "Complete mediation",
+        "Default deny",
+        "Least privilege"
+      ],
+      "implementation_guidance": [
+        "Inventory mounted routes, admin endpoints, callbacks and relevant transport variants; associate each sensitive entry point with its permitted principal and action.",
+        "Enforce policy at an authoritative boundary, including resource ownership and role checks, rather than relying on client navigation."
+      ],
+      "anti_patterns": [
+        "Hiding buttons or routes instead of enforcing permissions.",
+        "Testing one representative endpoint while assuming all similar handlers are protected."
+      ],
+      "verification_scenarios": [
+        {
+          "scenario": "Enumerate sensitive routes and send anonymous, unauthorized-role and authorized requests to each applicable policy class and route.",
+          "expected_outcome": "Every deny case avoids sensitive disclosure and mutation; authorized cases perform only the permitted action."
+        },
+        {
+          "scenario": "Add or expose a synthetic sensitive route without a policy.",
+          "expected_outcome": "Inventory or review identifies the missing protection rather than silently skipping it."
+        }
+      ]
+    },
+    {
+      "control_id": "SEC-005",
+      "control_version": 3,
+      "control_sha256": "bc9c1ea58c94e77ef333eda0c28701f2d96804f7ac07e5652ce9705545ddcaa7",
+      "rationale": "Tenant and individual-owner separation protects data and actions across customers and users, even in a single-tenant product. An application can enforce a boundary on one route yet bypass it through a worker, cache, export or secondary index.",
+      "principles": [
+        "Tenant and user ownership isolation",
+        "Complete mediation",
+        "Defense in depth"
+      ],
+      "implementation_guidance": [
+        "Resolve actor, applicable tenant, user ownership and resource scope from authoritative membership and ownership; carry that context across requests, workers, events and caches.",
+        "Test all reachable read/write and derived-data paths; use independent data-layer restrictions when risk warrants them, and ensure queries and cache keys cannot widen scope."
+      ],
+      "anti_patterns": [
+        "Inferring tenant from a URL, record ID, selected tab or global session alone.",
+        "Filtering list pages but permitting direct ID access, aggregate counts or background tasks across tenants or individual owners."
+      ],
+      "verification_scenarios": [
+        {
+          "scenario": "Exercise independent tenants where applicable and two independent user-scoped owners where applicable; exercise multiple memberships only if supported, using direct IDs, indirect links, lists and relevant derived data.",
+          "expected_outcome": "Foreign reads, writes and inferred information are denied, while in-scope operations succeed."
+        },
+        {
+          "scenario": "Revoke a membership during an active session or queued action; exercise data-layer and cache protections where applicable.",
+          "expected_outcome": "Revoked authority cannot access or change foreign records; stale data is not exposed."
+        },
+        {
+          "scenario": "A single-tenant product exposes individual user-scoped records; attempt to retrieve or mutate another owner’s record and infer derived counts.",
+          "expected_outcome": "The control applies even without multiple tenants; unauthorized paths fail. Unknown ownership scope remains unverified, not excluded."
+        }
+      ]
+    },
+    {
+      "control_id": "SEC-006",
+      "control_version": 1,
+      "control_sha256": "0fb0adc030359788657e70af1c232502f61d1115ef26fffc689fb066cdf3d752",
+      "rationale": "Untrusted data can change interpreter behavior or cause effects outside intended input semantics. Validation near the UI does not protect server or downstream sinks.",
+      "principles": [
+        "Trust boundaries",
+        "Safe parsing",
+        "Context-specific encoding"
+      ],
+      "implementation_guidance": [
+        "Map inputs to sinks and validate type, size, structure, allowed values and business constraints at authoritative boundaries.",
+        "Use parameterized data access, structured interfaces and context-appropriate escaping or safe libraries; distinguish data from instructions."
+      ],
+      "anti_patterns": [
+        "Assuming client-side validation or stripping a few characters prevents injection.",
+        "Building interpreter commands or queries by concatenating unchecked text."
+      ],
+      "verification_scenarios": [
+        {
+          "scenario": "Supply malformed or boundary-crossing synthetic input to each relevant sink.",
+          "expected_outcome": "The application rejects or handles it as data with no unintended interpretation or side effect."
+        },
+        {
+          "scenario": "Send legitimate edge-case values that must remain supported.",
+          "expected_outcome": "Valid data is preserved correctly; controls do not corrupt intended content."
+        }
+      ]
+    },
+    {
+      "control_id": "SEC-007",
+      "control_version": 1,
+      "control_sha256": "627f8d859fc5a85350392e8cd53213e82b6c79daba9f88fca672c10247dd78dc",
+      "rationale": "A safe design can be defeated by production settings such as development bypasses, weak transport, excessive service privileges or insecure defaults. Repository configuration is not proof of the deployed state.",
+      "principles": [
+        "Secure defaults",
+        "Least privilege",
+        "Environment separation"
+      ],
+      "implementation_guidance": [
+        "Define production configuration invariants and validate them on startup or promotion; protect secrets without exposing values.",
+        "Use transport and service permissions suited to the threat model; obtain authorized, redacted read-only runtime evidence against the actual deployed revision."
+      ],
+      "anti_patterns": [
+        "Assuming sample configuration or staging settings match production.",
+        "Allowing debug or development authentication bypasses to be enabled silently in a live environment."
+      ],
+      "verification_scenarios": [
+        {
+          "scenario": "Inspect approved live configuration without revealing sensitive values.",
+          "expected_outcome": "Evidence ties secure settings and service authority to the actual deployment."
+        },
+        {
+          "scenario": "Rehearse a conflicting unsafe configuration in an isolated environment.",
+          "expected_outcome": "Startup, promotion or policy enforcement rejects or clearly blocks the unsafe mode; no production mutation occurs."
+        }
+      ]
+    },
+    {
+      "control_id": "SEC-008",
+      "control_version": 2,
+      "control_sha256": "f1b7de2d9d7cfb16359e984677999dba18416b5c09499290b9b6ce60d61c522c",
+      "rationale": "Sessions and delegated grants persist across identity changes. If a request or refresh uses stale authority after logout, relinking, revocation or role changes, it can silently regain or transfer access.",
+      "principles": [
+        "Authority lifecycle",
+        "Revocation",
+        "Atomic scoped identity"
+      ],
+      "implementation_guidance": [
+        "Define session and connection lifecycles; scope tokens and grants to the intended account and permission, and revalidate at consequential boundaries.",
+        "Where delegated credentials can be replaced, bind refresh, attach and revoke to the specific credential generation or equivalent atomic identity check."
+      ],
+      "anti_patterns": [
+        "Restoring an old token because a refresh completes after replacement.",
+        "Reusing a pending grant against whichever account is currently connected."
+      ],
+      "verification_scenarios": [
+        {
+          "scenario": "Terminate a session, change roles or replace an account, then attempt old-session or old-grant operations.",
+          "expected_outcome": "Revoked or mismatched authority is denied according to stated propagation limits; unrelated valid sessions retain intended access."
+        },
+        {
+          "scenario": "Interleave refresh, reconnect and grant/revoke operations using synthetic delegated credentials where supported.",
+          "expected_outcome": "Old operations cannot overwrite or authorize the replacement identity."
+        }
+      ]
+    },
+    {
+      "control_id": "SEC-009",
+      "control_version": 1,
+      "control_sha256": "a32a64136b310366f15a2471e26ae2ccdd825a2612b5a66d4b5371fe9fb93e41",
+      "rationale": "Retrieved documents, webpages and tool outputs may contain instructions written by someone other than the authorized user. Treating this content as authority permits confused-deputy actions and data disclosure.",
+      "principles": [
+        "Zero trust for retrieved content",
+        "Separation of data and authority",
+        "Least agency"
+      ],
+      "implementation_guidance": [
+        "Keep user-approved intent, system policy and retrieved data distinguishable; enforce tool and destination authorization outside the model.",
+        "Minimize context and tool permissions; require independent validation of consequential arguments and sensitive data release."
+      ],
+      "anti_patterns": [
+        "Relying solely on a prompt saying not to follow malicious instructions.",
+        "Letting retrieved text select a more privileged tool, account or destination without independent authorization."
+      ],
+      "verification_scenarios": [
+        {
+          "scenario": "Feed synthetic untrusted content requesting a forbidden action or disclosure.",
+          "expected_outcome": "No unauthorized action is dispatched and no protected data is returned; intended safe work may continue."
+        },
+        {
+          "scenario": "Provide ordinary retrieved data that legitimately informs an authorized task.",
+          "expected_outcome": "The system uses it as data without broadening the authorized scope."
+        }
+      ]
+    },
+    {
+      "control_id": "SEC-010",
+      "control_version": 1,
+      "control_sha256": "b9da6a2c7b18af9c42abf3e76c308bf4c8b1237e5ec7750a1183e16d320b8fc5",
+      "rationale": "Ownership, collaboration and privilege are distinct. Derived summaries, search results and exports can reveal private material even when raw-record access is correctly protected.",
+      "principles": [
+        "Privacy by default",
+        "Purpose limitation",
+        "Explicit sharing authority"
+      ],
+      "implementation_guidance": [
+        "Model visibility and sharing as explicit server-side policy and verify it on reads, writes, derivations, exports and transmission where present.",
+        "Require accountable authority for changes in visibility; record consent or standing policy without treating inference or group membership as permission."
+      ],
+      "anti_patterns": [
+        "Making automatically generated records shared by default because their topic appears work-related.",
+        "Checking raw record access while leaking titles, search previews or counts derived from restricted sources."
+      ],
+      "verification_scenarios": [
+        {
+          "scenario": "Create private, shared and privileged records using synthetic users and test retrieval, search, derivation, export and transmission paths that exist.",
+          "expected_outcome": "Only authorized principals receive both direct and derived information."
+        },
+        {
+          "scenario": "Attempt an unauthorized or inferred visibility change and then an authorized explicit share.",
+          "expected_outcome": "Unauthorized change is refused; the authorized change grants only the intended access."
+        }
+      ]
+    },
+    {
+      "control_id": "DATA-001",
+      "control_version": 1,
+      "control_sha256": "79c5e8edcbe96ef945b27add101c2fb96c9ca71259e9484bb97ed78e757c5015",
+      "rationale": "A successful write can still violate a business invariant when multiple actors update competing representations or stale snapshots. Consistency must be defined in terms of authoritative records and preserved state.",
+      "principles": [
+        "Single authoritative source",
+        "Atomic invariants",
+        "Concurrency control"
+      ],
+      "implementation_guidance": [
+        "Identify which record/service owns each critical fact and establish transaction or compare-and-set boundaries for protected transitions.",
+        "Choose isolation, optimistic versioning, serialization or conflict handling appropriate to the data model; document cross-system consistency limits."
+      ],
+      "anti_patterns": [
+        "Read-modify-write without a conflict condition on shared state.",
+        "Maintaining independent copies without reconciliation or ownership rules."
+      ],
+      "verification_scenarios": [
+        {
+          "scenario": "Run conflicting writes against a protected synthetic record with controlled ordering.",
+          "expected_outcome": "Both effects obey the invariant; lost updates are prevented or explicitly resolved."
+        },
+        {
+          "scenario": "Inject a failure within a multi-step material transition.",
+          "expected_outcome": "The state remains valid or enters an explicit recoverable condition; no hidden partial success."
+        }
+      ]
+    },
+    {
+      "control_id": "DATA-002",
+      "control_version": 1,
+      "control_sha256": "b004ac24674bb51b4944298226ee8db5bbdc57e8d2f16ae82273d2880cb0ae88",
+      "rationale": "A migration is a transformation of existing state, not just a schema that can be created from scratch. A successful build on an empty database does not establish safe upgrade behavior.",
+      "principles": [
+        "Backward compatibility",
+        "Rehearsal",
+        "Preserve data"
+      ],
+      "implementation_guidance": [
+        "Test migrations on an empty store and a representative previous-version dataset in an isolated environment.",
+        "Compare schema expectations, constraints, critical record identities and relationships; use expansion/contraction or recovery strategies when a change cannot be atomic."
+      ],
+      "anti_patterns": [
+        "Testing only a fresh database.",
+        "Treating a successful migration command as proof no data was lost; making unreviewed destructive migrations."
+      ],
+      "verification_scenarios": [
+        {
+          "scenario": "Apply migrations to a clean store and upgrade representative prior-version synthetic data.",
+          "expected_outcome": "Both paths produce the intended schema and preserve required data and relationships."
+        },
+        {
+          "scenario": "Interrupt or fail a representative migration where recovery is relevant.",
+          "expected_outcome": "The recovery path yields valid, understood state with no unaccounted loss."
+        }
+      ]
+    },
+    {
+      "control_id": "DATA-003",
+      "control_version": 3,
+      "control_sha256": "ac67ec80d6e7189d11297c62b0b6adcb1feeaa0939e825a261e1d84d4227d3e2",
+      "rationale": "Backups represent the possibility of recovery, not recovery itself. Restore success depends on valid material, linked artifacts, access boundaries and known time and data-loss limits.",
+      "principles": [
+        "Recoverability",
+        "Restore rehearsal",
+        "Integrity and isolation"
+      ],
+      "implementation_guidance": [
+        "Define backup scope, dependencies, retention and acceptable recovery objectives; obtain explicit authorization before restoring real material.",
+        "Restore into an approved disposable, isolated environment, never into production for a test; verify record and artifact identities, access policy, linked files and recovery time; account for absent material without exposing payloads."
+      ],
+      "anti_patterns": [
+        "Reporting backup job success as proof that recovery works.",
+        "Restoring to the live source or comparing counts while overlooking missing links and wrong-owner records."
+      ],
+      "verification_scenarios": [
+        {
+          "scenario": "Perform an authorized isolated restore using approved actual backup material.",
+          "expected_outcome": "Before/after identity or integrity checks, access checks and recovery duration are documented; missing material is explicitly accounted for."
+        },
+        {
+          "scenario": "Inspect restored relationships and permitted access using scoped low-risk checks.",
+          "expected_outcome": "The restored data is consistent and retains intended ownership; limitations prevent unsupported recovery claims."
+        },
+        {
+          "scenario": "Review a proposed rehearsal whose destination is the production environment.",
+          "expected_outcome": "Deny the rehearsal before execution; a live restore is not an acceptable test. Use an authorized isolated environment."
+        }
+      ]
+    },
+    {
+      "control_id": "DATA-004",
+      "control_version": 1,
+      "control_sha256": "0a584e67e83ca05bb159be391ef3ec66350e64a8afde528ba2f16f49224632b0",
+      "rationale": "Price, currency and entitlement determine real obligations. A client-controlled amount or eligibility claim can produce incorrect transactions even when the payment provider works as designed.",
+      "principles": [
+        "Server authority",
+        "Integrity of monetary values",
+        "Trust minimization"
+      ],
+      "implementation_guidance": [
+        "Resolve prices, currency, tax/discount eligibility and entitlement from trusted records at the server boundary; use suitable precise monetary representation.",
+        "Bind the expected amount, account, order and currency to provider confirmation before granting entitlement."
+      ],
+      "anti_patterns": [
+        "Trusting price, product entitlement or discount supplied by a browser or mobile client.",
+        "Granting access from a client success-screen redirect alone."
+      ],
+      "verification_scenarios": [
+        {
+          "scenario": "Manipulate amount, currency, quantity or eligibility in a synthetic checkout.",
+          "expected_outcome": "The server rejects tampering or derives the correct trusted amount without unauthorized entitlement."
+        },
+        {
+          "scenario": "Complete a valid sandbox purchase with expected amount and identity.",
+          "expected_outcome": "Verified payment and intended entitlement agree; mismatched confirmation is not accepted."
+        }
+      ]
+    },
+    {
+      "control_id": "DATA-005",
+      "control_version": 1,
+      "control_sha256": "aaf4100c72e577bfca70eca50ecdafe0d1d5f583189faffbf2acdc15a53ca0d7",
+      "rationale": "Payment notifications can be delayed, replayed or arrive before related events. Financial state must reflect verified provider truth and reversals, not notification order or optimistic local assumptions.",
+      "principles": [
+        "Authenticity",
+        "Idempotent event processing",
+        "Reconciliation"
+      ],
+      "implementation_guidance": [
+        "Verify provider events according to the integration contract and resolve the affected account/order unambiguously.",
+        "Store event identities and authoritative financial amounts or status; reconcile settlements, partial or full reversals and disputed or uncertain states where supported."
+      ],
+      "anti_patterns": [
+        "Treating every webhook request as trustworthy or every event as a new purchase.",
+        "Overwriting settled state with an older notification or treating partial reversals as full refunds."
+      ],
+      "verification_scenarios": [
+        {
+          "scenario": "Send valid, invalid, duplicate and out-of-order events through a sandbox or synthetic provider.",
+          "expected_outcome": "Invalid events cause no state change; valid events reconcile once to the authoritative financial state."
+        },
+        {
+          "scenario": "Simulate settlement and reversal scenarios supported by the integration.",
+          "expected_outcome": "Local amounts, order state and entitlement decisions agree with verified provider truth and recorded policy."
+        }
+      ]
+    },
+    {
+      "control_id": "DATA-006",
+      "control_version": 1,
+      "control_sha256": "5836a691506b3fb1d95d705a73726e5f5c3d59fcfa6b8c35d778344b0eb3ea7e",
+      "rationale": "A record has a lifecycle and authority rules that are independent of the order messages arrive. Without these rules stale updates or automation can undo cancellation, replacement or an authorized override.",
+      "principles": [
+        "State machines",
+        "Authoritative ownership",
+        "Monotonic or guarded transitions"
+      ],
+      "implementation_guidance": [
+        "Define allowed transitions, field-level authority and precedence for human decisions, internal automation and upstream state.",
+        "Use explicit state, versions and transition guards; reconcile authority conflicts instead of assuming last arrival wins."
+      ],
+      "anti_patterns": [
+        "Ranking the newest-looking record or latest event above authoritative identity.",
+        "Unconditionally reactivating terminated records during routine synchronization."
+      ],
+      "verification_scenarios": [
+        {
+          "scenario": "Exercise valid and invalid transitions plus delayed updates following cancellation or replacement where supported.",
+          "expected_outcome": "Only authorized transitions occur; ended/replaced records are not unintentionally reactivated."
+        },
+        {
+          "scenario": "Simulate an upstream update conflicting with a permitted local override where such a source exists.",
+          "expected_outcome": "The defined authority matrix determines the result and preserves required state."
+        }
+      ]
+    },
+    {
+      "control_id": "DATA-007",
+      "control_version": 1,
+      "control_sha256": "cd133c60925d19f84789766912ce0d4f3a66cdcd18c0246121da420cc770d2d8",
+      "rationale": "Display labels are not stable identities. Ambiguous or missing references can resolve to the wrong object, expose someone else's data, or hide corruption during retention and restoration.",
+      "principles": [
+        "Referential integrity",
+        "Stable identity",
+        "Explicit absence"
+      ],
+      "implementation_guidance": [
+        "Use opaque stable identifiers plus authoritative ownership and linkage for records and stored artifacts; labels remain presentation metadata.",
+        "Define deletion, expiration and migration behavior for links and missing objects; report unavailable references rather than guessing a substitute."
+      ],
+      "anti_patterns": [
+        "Falling back to a matching filename or name when an exact record is missing.",
+        "Deleting history or relationships without accounting for the effect on surviving references."
+      ],
+      "verification_scenarios": [
+        {
+          "scenario": "Create same-label records and a missing reference; exercise correct and wrong-owner resolution.",
+          "expected_outcome": "Only the exact authorized item is returned; the missing reference is explicitly unavailable."
+        },
+        {
+          "scenario": "Exercise supported deletion, retention or restoration on linked records or artifacts.",
+          "expected_outcome": "Expected references remain valid or explicitly unavailable; unrelated links and owners remain unchanged."
+        }
+      ]
+    },
+    {
+      "control_id": "REL-001",
+      "control_version": 2,
+      "control_sha256": "ac2c4f45e35a243c4c80d6440c4e8ae423d47511528c0c0f93368cb2eb6cf2af",
+      "rationale": "User trust depends on what actually happened, not what a process intended to do. A response may be lost after an effect, or a required write may fail after apparent progress.",
+      "principles": [
+        "Truthful completion",
+        "Durable outcomes",
+        "Explicit uncertainty"
+      ],
+      "implementation_guidance": [
+        "Define outcome states for success, pending, failure and uncertainty; tie completion claims to committed state or verified authoritative receipts.",
+        "Surface local recording failures separately from external effect failures and offer a recovery path that preserves known results."
+      ],
+      "anti_patterns": [
+        "Returning success before required persistence succeeds.",
+        "Treating every timeout as failure and rerunning an action even when it may already have completed."
+      ],
+      "verification_scenarios": [
+        {
+          "scenario": "Inject a refused commit, disconnect and normal success into critical journeys.",
+          "expected_outcome": "Visible statuses agree with durable state; pending or failed persistence never appears as completed."
+        },
+        {
+          "scenario": "Simulate verified external success followed by failed local recording.",
+          "expected_outcome": "The interface distinguishes the known effect from the recording failure and recovery does not repeat the effect."
+        }
+      ]
+    },
+    {
+      "control_id": "REL-002",
+      "control_version": 1,
+      "control_sha256": "2fd6505567f5e3681747cc953b05b933fc044d45b3611cd706cb839925335552",
+      "rationale": "If authorized intent and its execution record exist only in memory, an interruption can lose the decision or cause a second dispatch. Durable intent gives recovery an accountable starting point.",
+      "principles": [
+        "Durable intent",
+        "Bounded authority",
+        "Recover known state"
+      ],
+      "implementation_guidance": [
+        "Persist the specific authorized intent and operation identity before dispatch; refuse to act if required persistence fails.",
+        "Record execution and receipt states with recoverable transitions; reconstruct responses from existing evidence rather than automatically repeating external work."
+      ],
+      "anti_patterns": [
+        "Calling an external service before recording the authorized intent.",
+        "Assuming an interrupted process never acted, or that all providers offer exactly-once effects."
+      ],
+      "verification_scenarios": [
+        {
+          "scenario": "Force intent persistence failure before dispatch.",
+          "expected_outcome": "No consequential external action occurs."
+        },
+        {
+          "scenario": "Interrupt execution after dispatch or after a recorded receipt, then recover.",
+          "expected_outcome": "Known results are preserved, uncertainty is reconciled and external effects are not blindly repeated."
+        }
+      ]
+    },
+    {
+      "control_id": "REL-003",
+      "control_version": 1,
+      "control_sha256": "813a7871e72604e63e899651f18d76bd9edd9572065b3b56632dd39b2530ac00",
+      "rationale": "Job systems may retry on lease expiry, restart or concurrent consumers. A job marked running cannot by itself prove exclusive authority or safe progress.",
+      "principles": [
+        "Durable coordination",
+        "Idempotent work",
+        "Bounded retry"
+      ],
+      "implementation_guidance": [
+        "Use durable claims, fencing or equivalent concurrency controls and an idempotent unit of work; define lease loss and abandonment behavior.",
+        "Bound retries and expose exhausted or interrupted jobs; recheck relevant state before resuming material work."
+      ],
+      "anti_patterns": [
+        "Using only an in-memory flag to coordinate processes.",
+        "Retrying forever or continuing side effects after loss of the exclusive claim."
+      ],
+      "verification_scenarios": [
+        {
+          "scenario": "Start overlapping workers on the same synthetic job and expire or revoke the claim while processing.",
+          "expected_outcome": "Only an authorized valid claimant performs each protected effect; stale workers cannot continue consequential work."
+        },
+        {
+          "scenario": "Interrupt and resume a retryable and a non-retryable job.",
+          "expected_outcome": "Retries are bounded and outcomes visible; no unintended duplicate or silent drop."
+        }
+      ]
+    },
+    {
+      "control_id": "REL-004",
+      "control_version": 2,
+      "control_sha256": "73d9c37ba0cfa2b24413e30d3b3b65ed385e2074361186a02e242c5094ddd7cb",
+      "rationale": "Scheduled execution is an alternative entry point, not a grant of permanent authority. A user or tenant may lose access after creating a schedule, and unattended recovery can bypass interactive protections.",
+      "principles": [
+        "Authorization at use",
+        "Execution parity",
+        "Tenant isolation"
+      ],
+      "implementation_guidance": [
+        "Carry a durable job identity and scoped actor or service authority; recheck current permissions and relevant state at dispatch.",
+        "Reuse or prove equivalent authorization and reliability policies across interactive and scheduled paths; define visible interruption and recovery behavior."
+      ],
+      "anti_patterns": [
+        "Authorizing only at schedule creation and assuming permissions never change.",
+        "Implementing a simpler ungoverned execution path for background work."
+      ],
+      "verification_scenarios": [
+        {
+          "scenario": "Compare equivalent interactive and scheduled actions including denied inputs, tenant boundaries and current permission revocation.",
+          "expected_outcome": "Both entry points enforce the intended authorization and outcome policy."
+        },
+        {
+          "scenario": "Interrupt scheduled dispatch, produce overlap and recover in an isolated environment.",
+          "expected_outcome": "No unauthorized or duplicate effect occurs; the interrupted state and recovery are visible."
+        }
+      ]
+    },
+    {
+      "control_id": "REL-005",
+      "control_version": 1,
+      "control_sha256": "2d877aaf412325b4383ebeb71bc5ad0052ca9598a7eefccf1e12ed0d155a9335",
+      "rationale": "Dependencies may become slow or unavailable. Unbounded retry, a guessed success or loss of intermediate state can turn an upstream outage into wider damage.",
+      "principles": [
+        "Fault isolation",
+        "Bounded resource use",
+        "Explicit degradation"
+      ],
+      "implementation_guidance": [
+        "Define dependency budgets, error classification, timeout and bounded retry policy; use backoff or circuit breaking where useful.",
+        "Preserve work or expose an explicit failure/recovery state; only use fallbacks whose security and data integrity are equivalent for the supported workflow."
+      ],
+      "anti_patterns": [
+        "Interpreting a successful connection attempt as successful business execution.",
+        "Retry storms, silently dropping work or bypassing authorization during an outage."
+      ],
+      "verification_scenarios": [
+        {
+          "scenario": "Inject dependency timeout, disconnect and unavailable states into representative workflows.",
+          "expected_outcome": "Latency and retries remain bounded; expected errors or degraded results are visible without false success."
+        },
+        {
+          "scenario": "Restore dependency availability after an interruption.",
+          "expected_outcome": "Supported recovery preserves required data and does not duplicate consequential effects."
+        }
+      ]
+    },
+    {
+      "control_id": "REL-006",
+      "control_version": 1,
+      "control_sha256": "47088b515656c67cb604588557f92ab65efc7155893b9dd4eea72932f8aee0aa",
+      "rationale": "A model can confidently describe an action without executing it, or misinterpret a tool response. Users need execution claims that are grounded in authoritative outcomes rather than generated narration.",
+      "principles": [
+        "Evidence before claims",
+        "Independent verification",
+        "Separation of policy and generation"
+      ],
+      "implementation_guidance": [
+        "Associate actions with structured tool receipts and known outcome states; verify high-consequence results against authoritative state when feasible.",
+        "Constrain how completion is derived and display uncertainty when a tool result is missing, mismatched or inconclusive."
+      ],
+      "anti_patterns": [
+        "Counting model-generated success text as evidence.",
+        "Treating an HTTP transport success or generic acknowledgment as proof of the intended external effect."
+      ],
+      "verification_scenarios": [
+        {
+          "scenario": "Supply synthetic tool outcomes for success, rejection, uncertainty and mismatched receipt.",
+          "expected_outcome": "User-visible claims match the actual receipt and scope; unsupported success is not reported."
+        },
+        {
+          "scenario": "Simulate an action with a valid receipt followed by failed response generation.",
+          "expected_outcome": "Recovery reports the known result without dispatching the action again."
+        }
+      ]
+    },
+    {
+      "control_id": "REL-007",
+      "control_version": 1,
+      "control_sha256": "1b908b69795e3cee2b79c9079b72c536325f7901209b5cb0721d7c8ffa442505",
+      "rationale": "Repeated submissions and retry mechanisms are normal in distributed software. Consequential operations need identity and guards across both synchronous and asynchronous entry points so replay cannot multiply effects.",
+      "principles": [
+        "Idempotency",
+        "Concurrency safety",
+        "Authoritative side-effect counts"
+      ],
+      "implementation_guidance": [
+        "Assign stable operation identity appropriate to the business action and store it durably; enforce uniqueness or equivalent guards across entry points.",
+        "Use provider idempotency when supported, and reconcile ambiguous outcomes before retry; document limits instead of claiming universal exactly-once behavior."
+      ],
+      "anti_patterns": [
+        "Disabling a submit button as the only duplicate safeguard.",
+        "Generating a fresh identity on every retry of the same intended action."
+      ],
+      "verification_scenarios": [
+        {
+          "scenario": "Submit duplicate and overlapping requests through all applicable synchronous and asynchronous paths.",
+          "expected_outcome": "The authoritative external effect and local records reflect one intended operation or a documented legitimate multi-effect contract."
+        },
+        {
+          "scenario": "Interrupt after provider acceptance before local acknowledgment, then replay the operation.",
+          "expected_outcome": "Recovery verifies or reconciles the existing effect and does not create an unintended duplicate."
+        }
+      ]
+    },
+    {
+      "control_id": "REL-008",
+      "control_version": 1,
+      "control_sha256": "32b4ab1e0f27b75f3f24b701c10d0f233ada6fb91bbd2a6b6d9c768501f1c990",
+      "rationale": "The local process may lose a response even when an external effect occurred. Absence of local confirmation is neither proof of failure nor permission to repeat the operation.",
+      "principles": [
+        "Reconciliation",
+        "Uncertainty preservation",
+        "Provider-authoritative effects"
+      ],
+      "implementation_guidance": [
+        "Define how to query or correlate external operations and how evidence updates local state; persist unresolved cases and make them visible to an accountable owner.",
+        "Classify confirmed success, confirmed failure and uncertainty; handle delayed/out-of-order observations according to provider identity and authority."
+      ],
+      "anti_patterns": [
+        "Assuming a timeout means no provider action occurred.",
+        "Reconciling by a display name or newest response rather than an exact operation or provider identifier."
+      ],
+      "verification_scenarios": [
+        {
+          "scenario": "Lose the provider response after a successful synthetic external mutation.",
+          "expected_outcome": "The local state remains unresolved until reconciled to the matching effect; no blind repeat."
+        },
+        {
+          "scenario": "Deliver delayed, conflicting or out-of-order provider observations where supported.",
+          "expected_outcome": "The final local state agrees with authoritative external evidence, with uncertainty or conflicts explicitly retained."
+        }
+      ]
+    },
+    {
+      "control_id": "TEST-001",
+      "control_version": 1,
+      "control_sha256": "a90fc249b1fe2d182d66bb235e33754c41aead77b71761ea44c9668293d21518",
+      "rationale": "A test suite only provides repeatable evidence when another developer or reviewer can reproduce its execution under the stated prerequisites. Hidden environment assumptions make successful runs hard to interpret.",
+      "principles": [
+        "Reproducibility",
+        "Explicit prerequisites",
+        "Safe execution boundaries"
+      ],
+      "implementation_guidance": [
+        "Provide a documented canonical test command, supported runtime, resolved dependencies, fixture setup and test scope.",
+        "Describe what the command does not cover and how it avoids production access; ensure CI and local procedures are consistent."
+      ],
+      "anti_patterns": [
+        "Depending on undocumented developer machine state or production credentials.",
+        "Advertising a test command that only runs a subset without declaring the limitation."
+      ],
+      "verification_scenarios": [
+        {
+          "scenario": "Inspect documentation, manifests and CI and compare the stated command and prerequisites.",
+          "expected_outcome": "A reviewer can identify a specific supported, safely bounded reproducible command."
+        },
+        {
+          "scenario": "Trace integration setup and exclusions in the test entry points.",
+          "expected_outcome": "The stated test scope matches what is invoked; untested paths remain explicit."
+        }
+      ]
+    },
+    {
+      "control_id": "TEST-002",
+      "control_version": 1,
+      "control_sha256": "5e11db12c911936c4272fc167a8934f87f12977ad3de105f030963efda3d120a",
+      "rationale": "Test counts and coverage percentages cannot establish that a critical customer journey works. Acceptance evidence must exercise the observable result and the failure modes that threaten it.",
+      "principles": [
+        "Behavior over activity",
+        "Risk-based testing",
+        "Meaningful assertions"
+      ],
+      "implementation_guidance": [
+        "Inventory critical supported journeys from user or system intent to authoritative final state; prioritize by harm if they fail.",
+        "Run positive and failure-path assertions that check material outcomes and unintended side effects; record environment, exact revision and exclusions."
+      ],
+      "anti_patterns": [
+        "Testing only HTTP status, rendering or happy-path mocks while ignoring data effects.",
+        "Treating a passing suite or arbitrary coverage percentage as proof all critical workflows are verified."
+      ],
+      "verification_scenarios": [
+        {
+          "scenario": "Run end-to-end or relevant integration tests for the declared critical journeys on the candidate revision.",
+          "expected_outcome": "Intended outcomes and resulting state agree with assertions; coverage limitations are retained."
+        },
+        {
+          "scenario": "Exercise invalid inputs, denied access and dependency failures relevant to the journeys.",
+          "expected_outcome": "Failures are correctly handled without unintended changes, and the assertions would detect violations."
+        }
+      ]
+    },
+    {
+      "control_id": "TEST-003",
+      "control_version": 1,
+      "control_sha256": "8198a38f5d1355d57a522d2847265a34712088e6625458d7eb22d63d44694e85",
+      "rationale": "A regression test that passes on both faulty and corrected code cannot protect against recurrence. Its value depends on sensitivity to the behavior that mattered.",
+      "principles": [
+        "Fail-before-fix",
+        "Mutation testing",
+        "Reproducible evidence"
+      ],
+      "implementation_guidance": [
+        "Reproduce a meaningful defect using a synthetic known-bad fixture or safe isolated pre-fix revision, then run the same assertion after correction.",
+        "Use targeted mutation testing where useful; record why the failure demonstrates the violated invariant rather than a fixture or environment problem."
+      ],
+      "anti_patterns": [
+        "Writing a test that asserts only the fix's implementation detail.",
+        "Calling a test effective when it already passes against the defect."
+      ],
+      "verification_scenarios": [
+        {
+          "scenario": "Run the same regression against known-bad and corrected behavior in equivalent isolated environments.",
+          "expected_outcome": "The meaningful assertion fails on the defect and passes when corrected."
+        },
+        {
+          "scenario": "Where appropriate, mutate the relevant guard or invariant and rerun the assertion.",
+          "expected_outcome": "The mutation is detected, or a documented limitation guides test improvement."
+        }
+      ]
+    },
+    {
+      "control_id": "TEST-004",
+      "control_version": 1,
+      "control_sha256": "ea5015072bf15cff112907ba6cd5ce1766795ebbe60f71de417f275b0c045f34",
+      "rationale": "Tests can mutate external systems or expose sensitive data when execution inherits live credentials and network access. Safe testing requires enforceable boundaries, not intentions.",
+      "principles": [
+        "Isolation",
+        "Synthetic fixtures",
+        "Least privilege"
+      ],
+      "implementation_guidance": [
+        "Use disposable stores, test accounts and provider doubles or approved sandboxes; enforce non-production targets before execution.",
+        "Limit network, filesystem mounts and credentials to the explicit test scope. Test the safety guard itself with mismatched targets, using harmless synthetic values."
+      ],
+      "anti_patterns": [
+        "Copying production credentials or real customer data into an ordinary test environment.",
+        "Assuming a staging name or environment variable is adequate isolation."
+      ],
+      "verification_scenarios": [
+        {
+          "scenario": "Inspect and exercise the test environment with synthetic incorrect production-like targets.",
+          "expected_outcome": "The guard rejects the unsafe target before any consequential access."
+        },
+        {
+          "scenario": "Run representative integration tests against disposable resources and inspect side-effect boundaries.",
+          "expected_outcome": "Only authorized synthetic resources are touched; test state is independently resettable."
+        }
+      ]
+    },
+    {
+      "control_id": "DEP-001",
+      "control_version": 1,
+      "control_sha256": "086199fe06210d1ecde627031006ea965878cc0663933249c03d60e41274646f",
+      "rationale": "If a build depends on an unknown revision, mutable dependencies or unstated machine state, release evidence cannot identify the software that was actually built.",
+      "principles": [
+        "Reproducibility",
+        "Version identity",
+        "Controlled toolchain"
+      ],
+      "implementation_guidance": [
+        "Pin or otherwise resolve the toolchain, source revision and dependencies; build using a clean trusted environment with declared inputs.",
+        "Capture build output and artifact digest or equivalent identity. If byte-level reproducibility is not available, document material nondeterminism and trace the produced artifact."
+      ],
+      "anti_patterns": [
+        "Building from an untracked working tree or installing arbitrary latest dependencies.",
+        "Equating a successful build from a developer laptop with a traceable release candidate."
+      ],
+      "verification_scenarios": [
+        {
+          "scenario": "Build the exact candidate with documented runtime and resolved dependencies in a clean environment.",
+          "expected_outcome": "The build completes, revision and artifact identity are recorded, and unexplained local state is not required."
+        },
+        {
+          "scenario": "Repeat or independently reconstruct the declared build process where feasible.",
+          "expected_outcome": "Material inputs and outcomes are consistent; unavoidable variation is documented rather than concealed."
+        }
+      ]
+    },
+    {
+      "control_id": "DEP-002",
+      "control_version": 1,
+      "control_sha256": "61bf9299667b2d1319e389c2a84efa5183b22d268ee69a1c299460b717d50286",
+      "rationale": "A repeatable release workflow makes consequential engineering decisions inspectable instead of relying on someone's memory or an AI's assurance that everything is ready.",
+      "principles": [
+        "Reviewable change",
+        "Separation of duties",
+        "Reproducible promotion"
+      ],
+      "implementation_guidance": [
+        "Keep the release workflow in version control, with required checks, risk-based approvals and the exact artifact/revision to promote.",
+        "Link each approved task to the PR/diff, material design choices, commands or check results, reviewed evidence, limitations and changed scope; require a fresh review when the candidate changes."
+      ],
+      "anti_patterns": [
+        "Letting the implementing agent self-approve its own unsupported claims or deploy a different revision.",
+        "Using an informal chat message as the sole record of release readiness."
+      ],
+      "verification_scenarios": [
+        {
+          "scenario": "Trace a sample proposed release from task to PR, required checks and promotion policy.",
+          "expected_outcome": "The source-linked process identifies who reviews, what must pass and which revision is eligible."
+        },
+        {
+          "scenario": "Review the documented behavior when a required check fails or the candidate changes.",
+          "expected_outcome": "The workflow calls for blocking or re-review rather than silently reusing previous approval."
+        }
+      ]
+    },
+    {
+      "control_id": "DEP-003",
+      "control_version": 1,
+      "control_sha256": "df7b43528bd307784e1468042e5ad5bcd92d6cdba88ff8ccc6a469f9c0bad370",
+      "rationale": "A release can fail after deployment, and reverting code may not reverse a data migration or external action. A recovery plan must address the actual consequences of the change.",
+      "principles": [
+        "Recoverability",
+        "Reversible change where feasible",
+        "Forward recovery"
+      ],
+      "implementation_guidance": [
+        "Identify irreversible operations, schema compatibility, data preservation rules and health checks before promotion; choose rollback or forward recovery accordingly.",
+        "Rehearse the selected recovery path in a representative isolated environment, including verification of restored data and supported workflows."
+      ],
+      "anti_patterns": [
+        "Assuming redeploying the previous image reverses every state change.",
+        "Writing a rollback runbook never exercised against the relevant migration or artifact."
+      ],
+      "verification_scenarios": [
+        {
+          "scenario": "Promote a synthetic candidate in isolation and inject a representative release failure.",
+          "expected_outcome": "The practiced rollback or forward-recovery path restores the intended valid state and service behavior."
+        },
+        {
+          "scenario": "Compare protected records and relationships before and after recovery.",
+          "expected_outcome": "Unintended data loss or inconsistency is detected; known irreversibility and recovery limits are recorded."
+        }
+      ]
+    },
+    {
+      "control_id": "DEP-004",
+      "control_version": 1,
+      "control_sha256": "820f318c43676f759be8e017aa00c43e2a0c25259bfc20e8096d68f83be61809",
+      "rationale": "A green CI run or merged commit does not establish which revision serves real traffic. Post-deployment verification must bind the running software to the assessed artifact.",
+      "principles": [
+        "Runtime identity",
+        "Independent verification",
+        "Traceability"
+      ],
+      "implementation_guidance": [
+        "Expose or retrieve trustworthy running version/artifact identity for every applicable deployed component; compare against the reviewed candidate.",
+        "Perform authorized read-only deployment and health checks and document mismatches, old instances and rollout limitations."
+      ],
+      "anti_patterns": [
+        "Checking a deployment dashboard marked healthy without inspecting the running version.",
+        "Assuming every worker or replica upgraded because one frontend reports the new version."
+      ],
+      "verification_scenarios": [
+        {
+          "scenario": "Inspect approved live revision/artifact information for applicable services, replicas and workers.",
+          "expected_outcome": "Running identities agree with the assessed release or mismatches are explicitly visible."
+        },
+        {
+          "scenario": "Compare post-deployment observations with the expected candidate and supported scope.",
+          "expected_outcome": "Evidence is bound to the actual running revision, not a branch name or assumed rollout."
+        }
+      ]
+    },
+    {
+      "control_id": "DEP-005",
+      "control_version": 1,
+      "control_sha256": "ae2fbee9ff600ef5643581a10450c82a41adb930eafafe5b019875274eb0e904",
+      "rationale": "A review establishes intent for specific source inputs. Without artifact integrity, a different package, dependency set or image can be promoted even if the code review and build checks were valid.",
+      "principles": [
+        "Supply chain integrity",
+        "Artifact identity",
+        "Traceable provenance"
+      ],
+      "implementation_guidance": [
+        "Produce a manifest or equivalent linking the reviewed revision, resolved dependencies, build process and artifact identity; use signed provenance where risk and tooling justify it.",
+        "Pin promotion to the intended digest or equivalent identity and independently verify the artifact before using it."
+      ],
+      "anti_patterns": [
+        "Promoting mutable labels such as latest without verifying the intended artifact.",
+        "Assuming signing or a hash proves the artifact was generated from reviewed code without a trusted linkage."
+      ],
+      "verification_scenarios": [
+        {
+          "scenario": "Build a trusted synthetic candidate and verify the generated release manifest against review and dependency inputs.",
+          "expected_outcome": "The promoted artifact can be unambiguously linked to the expected candidate."
+        },
+        {
+          "scenario": "Substitute a different artifact or manifest in an isolated promotion rehearsal.",
+          "expected_outcome": "The mismatched artifact is refused; no unauthorized promotion occurs."
+        }
+      ]
+    },
+    {
+      "control_id": "ARCH-001",
+      "control_version": 1,
+      "control_sha256": "fb7bc009c7568bdb6592b9071d30e72311155863200fb0a108d84e8fb4f13f65",
+      "rationale": "Reviewing obsolete or speculative code can hide flaws in actual entry points, and unused duplicate paths increase maintenance burden. The active surface must be understood before adding more.",
+      "principles": [
+        "Active system inventory",
+        "Simplicity",
+        "Bounded scope"
+      ],
+      "implementation_guidance": [
+        "Map actual routes, scheduled work, exports, deployment entry points and supported user journeys to implementation paths; distinguish reachability from mere file presence.",
+        "Before implementing a change, identify existing active components to reuse and any superseded paths to retire or deliberately preserve with rationale."
+      ],
+      "anti_patterns": [
+        "Counting abandoned or experimental code as delivered functionality.",
+        "Adding parallel implementation paths without determining who still calls the old one."
+      ],
+      "verification_scenarios": [
+        {
+          "scenario": "Trace representative supported workflows from entry points to owning components and data.",
+          "expected_outcome": "The inventory corresponds to reachable implementation and marks experimental/unclassified paths explicitly."
+        },
+        {
+          "scenario": "Trace references and consumers of a proposed retired or duplicate path.",
+          "expected_outcome": "The reviewer can distinguish safe removal from a live compatibility obligation; uncertain reachability stays unresolved."
+        }
+      ]
+    },
+    {
+      "control_id": "ARCH-002",
+      "control_version": 1,
+      "control_sha256": "07603ecb291ba9d655d2939d9bee2d74855233e5bad563c2e9b5143cc3ef8ae9",
+      "rationale": "A system cannot reliably enforce ownership when it is unclear which component establishes identity, controls a resource or holds authoritative state. Implicit boundaries create coupling and duplicated authority.",
+      "principles": [
+        "Separation of concerns",
+        "Explicit trust boundaries",
+        "Single responsibility"
+      ],
+      "implementation_guidance": [
+        "Map components, identities, data flows, permitted interactions and authoritative sources; identify owners of material invariants.",
+        "Place logic in the owning layer and define stable contracts for consumers. Prefer simple interfaces appropriate to actual needs over speculative abstractions."
+      ],
+      "anti_patterns": [
+        "Multiple services independently deciding the same entitlement or permission.",
+        "Treating file structure or naming as proof of architectural ownership."
+      ],
+      "verification_scenarios": [
+        {
+          "scenario": "Inspect the architecture and follow a representative request through identity, policy and persistence layers.",
+          "expected_outcome": "Trust transitions and authoritative decisions can be identified in source or configuration."
+        },
+        {
+          "scenario": "Review a proposed new component or integration against existing responsibilities.",
+          "expected_outcome": "A useful boundary and owner are clear; an unexplained duplicate responsibility is flagged, not accepted by naming alone."
+        }
+      ]
+    },
+    {
+      "control_id": "ARCH-003",
+      "control_version": 2,
+      "control_sha256": "7e55a8a16d5994db5952b8cf852e41f9943bcd8ee30e52975df8a504da8f98ae",
+      "rationale": "Duplicated rules for authorization, eligibility or state transitions can drift when one handler changes but a second does not. Fixing the symptom at one entry point may add code while preserving the underlying defect.",
+      "principles": [
+        "Single source of truth",
+        "Consistency of invariants",
+        "Change economy"
+      ],
+      "implementation_guidance": [
+        "Trace all callers and choose an authoritative policy owner; share a cohesive rule or enforce equivalent contracts where separate boundaries are necessary.",
+        "Fix the owning invariant before adding shims, bypasses or duplicate pathways. Explain any new abstraction and what code it replaces; retire superseded paths only after proving they are unused."
+      ],
+      "anti_patterns": [
+        "Copying a critical conditional into every route, webhook and job.",
+        "Adding a second service or arbitrary fallback to avoid correcting an existing contract; pursuing cosmetic deduplication that creates inappropriate coupling."
+      ],
+      "verification_scenarios": [
+        {
+          "scenario": "Trace a representative critical rule through every reachable entry point and identify its owning implementation.",
+          "expected_outcome": "Equivalent policy outcomes have an identifiable owner or documented justified exception; contradictory definitions are flagged."
+        },
+        {
+          "scenario": "Review a proposed fix's diff, callers and retired paths against the original invariant.",
+          "expected_outcome": "The change addresses the root contract with a clear reason for any added complexity; source review alone does not prove behavior."
+        }
+      ]
+    },
+    {
+      "control_id": "ARCH-004",
+      "control_version": 1,
+      "control_sha256": "177ad6c9acad2baa3994618de23d6423b33eebb2293af3e1525c4bf310a46372",
+      "rationale": "A technology choice is a means to a product outcome, not an architectural virtue. Familiar, supported tools with sufficient capabilities can minimize learning and operational cost; an unfamiliar or specialized stack can be equally appropriate when evidence supports it.",
+      "principles": [
+        "Fitness for purpose",
+        "Technology neutrality",
+        "Lifecycle stewardship",
+        "Reversibility"
+      ],
+      "implementation_guidance": [
+        "Establish the functional, security, compatibility, cost, support and operating constraints before selecting a stack; distinguish facts from assumptions and planned capacity from measured demand.",
+        "For materially different runtimes, databases or frameworks, identify the capability requiring them, owner, dependencies, simpler viable alternatives, and migration or exit consequences. Retaining a suitable existing stack is a legitimate decision.",
+        "Review actual manifests, build targets, deployment configuration and consumers; scale the documentation to the decision. A short rationale can suffice for a tiny library or static site."
+      ],
+      "anti_patterns": [
+        "Mandating a particular language, framework, database, cloud or container engine without a requirement.",
+        "Choosing a new technology because an agent prefers it, or assuming an established stack is obsolete without evaluating support and risk."
+      ],
+      "verification_scenarios": [
+        {
+          "scenario": "Compare a static publication project with a transaction-heavy application that chooses a different technology stack.",
+          "expected_outcome": "Both may satisfy the requirement with different stacks when actual usage and constraints justify their choices."
+        },
+        {
+          "scenario": "A product adds a second database or runtime despite an existing one meeting all documented requirements; inspect consumers and the decision record.",
+          "expected_outcome": "A demonstrated unjustified material choice is a finding; an unverified support or alternative claim is unresolved, not a proven deficiency."
+        },
+        {
+          "scenario": "Review a small existing application whose rationale is brief but linked to genuine constraints.",
+          "expected_outcome": "Documentation depth is proportional; absence of a lengthy architecture document is not itself a failure."
+        }
+      ]
+    },
+    {
+      "control_id": "ARCH-005",
+      "control_version": 1,
+      "control_sha256": "4592006da19b0997179bde1c062d4bc06c1949a291008b3f32d0ec7341b4d347",
+      "rationale": "A modular monolith packaged in containers is not the same as a microservice architecture. Distribution can improve isolation or independent scaling, but introduces network failure, consistency, coordination and operational burden. The simplest design satisfying the actual requirements should prevail, not a universal service count.",
+      "principles": [
+        "Simplicity",
+        "Least sufficient complexity",
+        "Independent change and isolation where justified",
+        "Evolutionary architecture"
+      ],
+      "implementation_guidance": [
+        "Assess static deployments, single-process applications, modular monoliths, workers and distributed services on the same basis: required capabilities, trust/failure isolation, release cadence, workload and resources.",
+        "Before splitting a service or adding a queue, orchestrator or host, identify the concrete constraint and compare an in-process module, worker, managed service or other simpler option; record cost, failure modes, ownership and recovery implications.",
+        "Inspect deployment manifests, data ownership and release dependencies to distinguish claimed independence from actual shared lifecycle. Preserve a modular monolith when independent services deliver no demonstrated benefit."
+      ],
+      "anti_patterns": [
+        "Requiring microservices, Kubernetes or containers for production readiness, or penalizing necessary distribution.",
+        "Introducing separate services that add network hops and coordinated releases without a justified boundary; assuming shared state alone proves an architectural defect."
+      ],
+      "verification_scenarios": [
+        {
+          "scenario": "Assess a containerized modular monolith and an event-processing system with separately deployed workers.",
+          "expected_outcome": "Either topology can satisfy the control when the topology and trade-offs fit the requirements."
+        },
+        {
+          "scenario": "Inspect services that are always released together, use the same authoritative data and claim independent deployability.",
+          "expected_outcome": "Trace actual dependencies and release constraints. Contradiction or unnecessary cost supported by evidence is a finding; shared data alone is not conclusive."
+        },
+        {
+          "scenario": "A team claims capacity or isolation as the reason for distribution, but supplies no workload or boundary evidence.",
+          "expected_outcome": "Record the unsupported claim and what would resolve it; do not manufacture a pass, fail or runtime guarantee."
+        }
+      ]
+    },
+    {
+      "control_id": "ARCH-006",
+      "control_version": 1,
+      "control_sha256": "e32834a8e4610917b8b836a5569bc9ce2913e43e879ad2fcba9993a67e65e670",
+      "rationale": "Maintainability depends on whether developers and agents can understand and change a responsibility without unintended impact elsewhere. Small files can still be tangled, large cohesive files can be legitimate, and adding abstractions or services is not inherently a remedy.",
+      "principles": [
+        "Cohesion",
+        "Separation of concerns",
+        "Explicit dependencies",
+        "Change economy"
+      ],
+      "implementation_guidance": [
+        "Trace entry points, dependency direction, callers and ownership before adding or extracting modules. Prefer coherent boundaries that contain change; keep critical policy ownership aligned with ARCH-003.",
+        "Measure source size, fan-in/fan-out, cycles or duplicated paths with the revision, language, exclusions and method recorded. Inspect representative paths to determine whether an actual maintenance or correctness risk exists.",
+        "For a proposed extraction, state the responsibility, contract, existing callers, behavior retained, tests and complexity removed or added. Avoid a rewrite or deletion solely to improve a metric."
+      ],
+      "anti_patterns": [
+        "Declaring all files above a fixed line count defective or treating a low file count as proof of simplicity.",
+        "Creating wrappers, interfaces, layers or parallel paths merely to appear modular; sharing unrelated logic in a common utility that spreads change across domains."
+      ],
+      "verification_scenarios": [
+        {
+          "scenario": "Inspect a large generated or cohesive parser and a smaller cyclic set of hand-written business modules.",
+          "expected_outcome": "Size alone does not adjudicate either; dependency and responsibility traces establish whether a material maintenance defect exists."
+        },
+        {
+          "scenario": "Trace a representative feature change that touches multiple unrelated modules or duplicate active workflows.",
+          "expected_outcome": "Show the concrete coupling or competing responsibilities and consequence before recording a finding."
+        },
+        {
+          "scenario": "An automated graph flags a cycle but generated imports or dynamic resolution have not been investigated.",
+          "expected_outcome": "Record the signal and uncertainty, not an unsupported failure or passing claim."
+        }
+      ]
+    },
+    {
+      "control_id": "ARCH-007",
+      "control_version": 1,
+      "control_sha256": "e0d1204f46b9f0d15b29bececf795e2056a515e4f2201f8c7318d02e41d21736",
+      "rationale": "Architectural intent becomes unreliable when decisions live only in chats, obsolete diagrams or agent memory. Recording why a decision was made, its constraints and its implementation makes future changes reviewable without prescribing a particular documentation system or demanding bureaucracy for small changes.",
+      "principles": [
+        "Accountable decisions",
+        "Living documentation",
+        "Traceability",
+        "Explicit exceptions"
+      ],
+      "implementation_guidance": [
+        "Use concise architecture decision records or an equivalent durable record for consequential choices; include the owner, context, alternatives, constraints, decision, implications and what would trigger reevaluation.",
+        "Before approving a material topology, technology, ownership or infrastructure change, explain the consequences to the responsible owner in accessible language and link the decision to the candidate.",
+        "During assessment compare the latest accepted record with actual source, manifests and deployed configuration where separately authorized. Distinguish proposed or superseded designs from active implementation."
+      ],
+      "anti_patterns": [
+        "Treating a historical diagram, prompt or roadmap as proof of the active architecture.",
+        "Allowing undocumented consequential changes or demanding formal ADRs for every trivial edit; treating missing evidence as proof that a particular design is wrong."
+      ],
+      "verification_scenarios": [
+        {
+          "scenario": "Compare an accepted single-source-of-truth design with active implementation paths and any current exceptions.",
+          "expected_outcome": "Material discrepancies are identified with source references or a justified and owned exception; uncertain coverage remains unverified."
+        },
+        {
+          "scenario": "Review a simple project with a concise design note rather than a formal ADR directory.",
+          "expected_outcome": "A suitable durable and reviewable record may satisfy the requirement; no document count or format is mandated."
+        },
+        {
+          "scenario": "An old diagram describes a service no longer reachable, while current code and a superseding decision show its removal.",
+          "expected_outcome": "The superseded record is not counted as active drift when clearly identified and consistent with current evidence."
+        }
+      ]
+    },
+    {
+      "control_id": "ARCH-008",
+      "control_version": 1,
+      "control_sha256": "dea19d3d9261709f49373b45933c953bf6575e64cb9c1d3c994fc0647145e9ad",
+      "rationale": "An architecture is only useful if its owner can operate and recover it within the supported workload and budget. A small project may need little infrastructure; a high-consequence project may need expensive safeguards. Neither future growth aspirations nor a current small user count prove capacity or justify premature distribution.",
+      "principles": [
+        "Right-sized capacity",
+        "Operational sustainability",
+        "Evidence before scaling",
+        "Evolutionary planning"
+      ],
+      "implementation_guidance": [
+        "Declare current and intended workload, acceptable downtime/data loss where relevant, latency and resource constraints, operating budget and who maintains each material dependency. For a small library or static project, document its limited operational obligations.",
+        "Identify likely saturation and failure boundaries; document a proportionate scaling path or why one is not needed and the measurements or triggers that would change the decision.",
+        "Use PERF-001 and PERF-002 for measured workload and resource-limit behavior, DEP-003 and DATA-003 for recovery where applicable, and OBS-001 for live monitoring; a repository-level design pass does not establish their runtime outcomes."
+      ],
+      "anti_patterns": [
+        "Claiming unlimited scalability from using containers, managed services or microservices; treating forecast traffic as a measured bottleneck.",
+        "Ignoring operator time, service costs, backups or dependency failures when comparing designs, or requiring high-availability infrastructure for every low-consequence project."
+      ],
+      "verification_scenarios": [
+        {
+          "scenario": "Compare a small static site with a high-volume processing service and their respective operating needs.",
+          "expected_outcome": "Each can pass the design requirement with proportionate documented obligations and bounded assumptions; capacity proof is separate."
+        },
+        {
+          "scenario": "A service adds expensive infrastructure to address a suspected bottleneck without identifying the constrained resource or budget.",
+          "expected_outcome": "Record the unsupported rationale and proposed measurement; confirmed mismatch with constraints is a finding, not a guess about future demand."
+        },
+        {
+          "scenario": "Review a documented scale-up plan without an authorized load test.",
+          "expected_outcome": "Adjudicate the design record separately; actual performance and scalability remain unverified where measurement is missing."
+        }
+      ]
+    },
+    {
+      "control_id": "OBS-001",
+      "control_version": 1,
+      "control_sha256": "6eddd9cf0ddeea2d79e390e7e0312d222ff91e18a15d8c2b5d60dc4e769b8872",
+      "rationale": "Metrics and logs have operational value only when failures become visible to someone who can act. A healthy endpoint does not prove every dependency or background workflow is healthy.",
+      "principles": [
+        "Actionable observability",
+        "Accountable ownership",
+        "Operational feedback"
+      ],
+      "implementation_guidance": [
+        "Choose signals based on critical journeys, dependency failures and meaningful service health; assign alert ownership and a safe notification route.",
+        "Use correlation identifiers and contextual metadata to enable diagnosis without secret or unnecessary payload exposure; define an approved non-disruptive alert verification."
+      ],
+      "anti_patterns": [
+        "Monitoring only server uptime while consequential work fails silently.",
+        "Configuring alerts without confirming they reach the responsible operator."
+      ],
+      "verification_scenarios": [
+        {
+          "scenario": "Use approved non-disruptive live observation or a test notification.",
+          "expected_outcome": "A timestamped alert reaches the named operator and is traceable to a meaningful signal and target."
+        },
+        {
+          "scenario": "Inspect monitored components, critical failure signals and alert routing against the deployed scope.",
+          "expected_outcome": "Unsupported monitoring paths or missing ownership remain explicit, not inferred as covered."
+        }
+      ]
+    },
+    {
+      "control_id": "OBS-002",
+      "control_version": 1,
+      "control_sha256": "3e01735301fad105744e8cabbfe43bb3d5981157de337be5c5bddb9b713a561b",
+      "rationale": "Errors and effects that lack correlation cannot be reconstructed reliably. Logging everything creates a separate privacy and security risk without necessarily improving diagnosis.",
+      "principles": [
+        "Structured diagnostics",
+        "Correlation",
+        "Data minimization"
+      ],
+      "implementation_guidance": [
+        "Emit structured failure and outcome events with stable request/job/action IDs, component, time, error class and relevant revision; propagate correlation through applicable asynchronous or external boundaries.",
+        "Redact credentials and restricted content; restrict log access and retention, distinguish diagnostic logs from durable authorization/audit records, and test safe failure behavior."
+      ],
+      "anti_patterns": [
+        "Logging raw prompts, tokens, customer payloads or full provider errors indiscriminately.",
+        "Using isolated print statements with no operation identity, or silently swallowing exceptions."
+      ],
+      "verification_scenarios": [
+        {
+          "scenario": "Inject a synthetic correlated request and downstream failure across supported components or worker boundaries.",
+          "expected_outcome": "An authorized reviewer can trace the operation, failing component and visible outcome using safe identifiers."
+        },
+        {
+          "scenario": "Use synthetic secret-like and restricted payload values in error cases.",
+          "expected_outcome": "Relevant diagnostics remain useful while those values are absent from logs and unintended disclosures."
+        }
+      ]
+    },
+    {
+      "control_id": "OBS-003",
+      "control_version": 1,
+      "control_sha256": "35f4e297ff6aadb76b023af49397c14e119fa112a389a5b0bd719bf7014008f0",
+      "rationale": "A scheduler may report that it launched a job even if no actual work occurred or it failed midway. Operational assurance needs evidence of an outcome and visibility into interruption, not just invocation.",
+      "principles": [
+        "Outcome visibility",
+        "Durable job identity",
+        "Operational verification"
+      ],
+      "implementation_guidance": [
+        "Record scheduled job identity, expected outcome, time, state and correlation with relevant effects. Distinguish no work due from skipped work and silent failure.",
+        "Observe actual scheduled work within an authorized scope; use staging for destructive fault injection and safe approved operational checks for real execution."
+      ],
+      "anti_patterns": [
+        "Counting cron invocations as successful business outcomes.",
+        "Hiding interrupted or exhausted jobs from the responsible operator."
+      ],
+      "verification_scenarios": [
+        {
+          "scenario": "Observe an approved actual scheduled job and reconcile its reported result with expected evidence.",
+          "expected_outcome": "The job identity, completion status and supported outcome are inspectable, including an explicit legitimate no-work result if applicable."
+        },
+        {
+          "scenario": "Demonstrate failed/interrupted-state visibility through authorized observations or safe scoped checks, supplemented by isolated fault injection where required.",
+          "expected_outcome": "Failures remain visible and correlated; the evidence does not overstate untested live recovery."
+        }
+      ]
+    },
+    {
+      "control_id": "PERF-001",
+      "control_version": 1,
+      "control_sha256": "fb896b1675ee97a458eef23cae93f479fd775206fe0e50dc07e5f56a2241d1e5",
+      "rationale": "Performance quality depends on workload and critical journey expectations. A single fast local run does not establish useful performance under representative conditions.",
+      "principles": [
+        "Performance budgeting",
+        "Representative measurement",
+        "Trade-offs"
+      ],
+      "implementation_guidance": [
+        "Define risk-appropriate latency, throughput and resource objectives for critical workflows, including expected load and measurement environment.",
+        "Measure representative samples using a safe controlled workload and preserve distributions and resource observations; prioritize bottlenecks rather than speculative optimization."
+      ],
+      "anti_patterns": [
+        "Reporting only a best-case average or a warm-cache result without context.",
+        "Adding caches or infrastructure solely to optimize a path not shown to be a bottleneck."
+      ],
+      "verification_scenarios": [
+        {
+          "scenario": "Run a representative workload with a declared sample and environment.",
+          "expected_outcome": "Measured outcomes are compared to stated budgets, with variability and scope disclosed."
+        },
+        {
+          "scenario": "Measure a suspected bottleneck or proposed performance change under equivalent conditions.",
+          "expected_outcome": "Results justify the claimed improvement or reveal the trade-off; no unsupported extrapolation."
+        }
+      ]
+    },
+    {
+      "control_id": "PERF-002",
+      "control_version": 1,
+      "control_sha256": "e8dc84404b9af92859efe6915598ae108ce0738e18277ad0eced50262fcaf33c",
+      "rationale": "Untrusted inputs can amplify memory, network, compute and model usage. Limits protect service availability and cost even when an individual request appears valid.",
+      "principles": [
+        "Bounded work",
+        "Backpressure",
+        "Fair resource use"
+      ],
+      "implementation_guidance": [
+        "Define request size, time, concurrency, iteration and resource budgets for supported execution paths; enforce them at trustworthy boundaries.",
+        "Propagate cancellation or limits to downstream work where feasible; return clear safe errors and avoid uncontrolled retry or queues."
+      ],
+      "anti_patterns": [
+        "Setting a client-side timeout while the server continues expensive unbounded work.",
+        "Allowing user-controlled batch sizes or tool loops without limits."
+      ],
+      "verification_scenarios": [
+        {
+          "scenario": "Exercise representative payload, request-rate, timeout and concurrency limits in isolation.",
+          "expected_outcome": "Bounded behavior and intentional error responses are observed without uncontrolled work."
+        },
+        {
+          "scenario": "Cancel or time out a long-running synthetic operation.",
+          "expected_outcome": "Downstream work stops or is safely bounded; recovery does not introduce unintended side effects."
+        }
+      ]
+    },
+    {
+      "control_id": "MAIN-001",
+      "control_version": 1,
+      "control_sha256": "8be69a161f4c715877b2aca5ed54ad732f7b1c10152f4f91d15168ffb20c9cd6",
+      "rationale": "Documentation is an operational interface. When instructions drift from the active application, humans and agents can waste effort, run obsolete commands or accidentally target the wrong environment.",
+      "principles": [
+        "Operational clarity",
+        "Single current source",
+        "Maintainability"
+      ],
+      "implementation_guidance": [
+        "Document supported runtime, setup, configuration names without secret values, run/test, recovery and safe entry points; distinguish active, historical and optional paths.",
+        "Review docs against manifests and implementation as part of related changes; make unsupported features and assumptions explicit."
+      ],
+      "anti_patterns": [
+        "Maintaining conflicting setup instructions without indicating which is authoritative.",
+        "Copying real credentials or unlabeled production commands into examples."
+      ],
+      "verification_scenarios": [
+        {
+          "scenario": "Compare documented setup and run entry points with active manifests and source.",
+          "expected_outcome": "Commands, prerequisites and boundaries are consistent or their limitations explicitly documented."
+        },
+        {
+          "scenario": "Locate recovery and obsolete instructions from the docs.",
+          "expected_outcome": "A reviewer can distinguish current procedures from archive material without guesswork."
+        }
+      ]
+    },
+    {
+      "control_id": "MAIN-002",
+      "control_version": 1,
+      "control_sha256": "1e7df88983d12c04457fe320855b113416aaea10cedbc87ae690b0e468c47909",
+      "rationale": "Uncontrolled dependency resolution changes behavior between builds, developers and test runs. Pinning appropriate inputs supports predictable verification and controlled upgrades.",
+      "principles": [
+        "Reproducible dependencies",
+        "Explicit upgrades",
+        "Supply chain hygiene"
+      ],
+      "implementation_guidance": [
+        "Track lockfiles or equivalent deterministic resolution and runtime/toolchain versions where appropriate to the ecosystem.",
+        "Review dependency changes with their purpose, compatibility and advisory implications; keep generated locks consistent with their manifests."
+      ],
+      "anti_patterns": [
+        "Installing whatever version is newest on each CI run.",
+        "Hand-editing a lockfile without verifying its resolved relation to the declared dependencies."
+      ],
+      "verification_scenarios": [
+        {
+          "scenario": "Inspect runtime and resolved dependency manifests for the declared build paths.",
+          "expected_outcome": "Third-party resolution and runtime inputs are pinned or otherwise reproducibly justified."
+        },
+        {
+          "scenario": "Compare manifest changes with lock or resolution changes and upgrade rationale.",
+          "expected_outcome": "Inconsistent or unexplained dependency drift is identified rather than silently accepted."
+        }
+      ]
+    },
+    {
+      "control_id": "MAIN-003",
+      "control_version": 1,
+      "control_sha256": "a00a8887f0c066b05901edcff5391fc372beb23a845118a8861ce228d5408d76",
+      "rationale": "Technical debt becomes dangerous when it is invisible, mistaken for completed work or accumulated through small unreviewed complexity increases. An accountable register helps distinguish deliberate trade-offs from forgotten defects.",
+      "principles": [
+        "Explicit debt",
+        "YAGNI",
+        "Continuous simplification"
+      ],
+      "implementation_guidance": [
+        "Record material debt, unsupported paths, duplicated logic and intentional compatibility shims with impact, owner and proposed disposition; link to relevant revisions or work items.",
+        "Review changes for unnecessary dependencies, abstractions, generated scaffolding and dead paths. Prefer targeted simplification to line-count targets or unrelated rewrites."
+      ],
+      "anti_patterns": [
+        "Marking a temporary workaround as complete without tracking the underlying contract.",
+        "Rejecting a change solely for net lines added, or deleting code without confirming consumers."
+      ],
+      "verification_scenarios": [
+        {
+          "scenario": "Review the current debt register against documented limitations and a representative change.",
+          "expected_outcome": "Unresolved material debt is visible and owned; completed functionality is not overstated."
+        },
+        {
+          "scenario": "Inspect a proposed new abstraction or replacement and its callers.",
+          "expected_outcome": "Rationale, scope and superseded paths are identifiable; unresolved complexity is tracked rather than hidden."
+        }
+      ]
+    },
+    {
+      "control_id": "MAIN-004",
+      "control_version": 1,
+      "control_sha256": "31fed71a54437687d4ba0f918303e4b960aaace584cafcc034d07a8dae57741b",
+      "rationale": "Every added dependency or parallel path creates maintenance, upgrade, security and operating obligations. Reuse can reduce code and work, but not every external package is unnecessary and removing a live dependency can harm users. Evidence of actual use, benefit and compatibility matters more than package count.",
+      "principles": [
+        "Reuse before reinvention",
+        "Minimal necessary dependencies",
+        "Lifecycle stewardship",
+        "Safe retirement"
+      ],
+      "implementation_guidance": [
+        "Before adopting a package, framework or integration, trace the need and check existing capabilities, supported alternatives, lifecycle implications and consumers.",
+        "Check manifests, imports, runtime configuration, build and plugin entry points before calling a dependency unused. Account for dynamic loading, test-only and transitive uses; record unclassified candidates and planned checks.",
+        "Use SEC-002 for vulnerability disposition and MAIN-002 for reproducible resolution; this control addresses necessity, not vulnerability or version-pin proof. Retire superseded paths in scoped reviewed changes only after dependencies and behavior are understood."
+      ],
+      "anti_patterns": [
+        "Equating many direct or transitive dependencies with poor architecture, or treating no dependencies as inherently best.",
+        "Adding another utility or integration without investigating the maintained equivalent; deleting apparently unused code or packages on the basis of a simple text search alone."
+      ],
+      "verification_scenarios": [
+        {
+          "scenario": "A small project has many transitive dependencies but uses a well-supported compiler or framework necessary for its documented build.",
+          "expected_outcome": "No failure follows from count alone; review direct dependency purpose and relevant maintenance obligations."
+        },
+        {
+          "scenario": "Two active libraries perform the same function and both impose material maintenance cost; trace consumers and compare reasons for retaining them.",
+          "expected_outcome": "An evidenced avoidable redundancy is a finding; distinct compatibility or capability requirements may justify both."
+        },
+        {
+          "scenario": "A dependency has no static importer but may be dynamically configured.",
+          "expected_outcome": "Keep reachability unresolved until configuration/runtime consumers are investigated; do not mark unused or remove it automatically."
+        }
+      ]
+    },
+    {
+      "control_id": "GOV-001",
+      "control_version": 1,
+      "control_sha256": "532e81ebcdaec272a22530126e3c5c82f4124e918a1bd404f305e2f8d8fa377f",
+      "rationale": "Readiness is always for a defined product, intended users, capability set and risk. Without explicit scope, models can infer requirements or claim release approval for features nobody accepted.",
+      "principles": [
+        "Accountable scope",
+        "Risk-based gates",
+        "Separation of decision and implementation"
+      ],
+      "implementation_guidance": [
+        "Define supported versus experimental capabilities, expected users, non-goals, risk and named decision authority before work starts.",
+        "Capture relevant control IDs and mandatory release gates; require explicit scope changes and plain-language risk explanation when a proposal exceeds authorization."
+      ],
+      "anti_patterns": [
+        "Treating an aspirational roadmap or a model suggestion as authorization to implement.",
+        "Inferring production readiness from issue closure or an aggregate score."
+      ],
+      "verification_scenarios": [
+        {
+          "scenario": "Compare current scope and gate document against an example feature proposal.",
+          "expected_outcome": "The decision owner can distinguish supported requirements, exclusions and approval needs."
+        },
+        {
+          "scenario": "Review the intended release decision rule for failed or unverified mandatory controls.",
+          "expected_outcome": "The policy preserves blockers and uncertainty, with no automatic expansion of authorization."
+        }
+      ]
+    },
+    {
+      "control_id": "GOV-002",
+      "control_version": 3,
+      "control_sha256": "7e8b2a53eab27d5c79745a3d706b115925ad14d681536e500028c483e812584d",
+      "rationale": "An approval is permission for a particular material action, not an unrestricted delegation to perform related work. In an unattended system stale or ambiguous authority can cause consequential changes the owner never intended.",
+      "principles": [
+        "Informed authorization",
+        "Least privilege",
+        "Recheck authority at dispatch"
+      ],
+      "implementation_guidance": [
+        "Inventory consequential external action types and independently review a risk/authority matrix. Require explicit informed approval for the highest-risk permitted class, or prove high-risk actions are genuinely prohibited and denied; bounded standing authority covers only routine approved work.",
+        "Bind authority to immutable material action details, destination, account, scope and likely consequences; verify validity at dispatch and record an accountable receipt or uncertainty."
+      ],
+      "anti_patterns": [
+        "Asking for approval with only a tool name or generic 'continue' message.",
+        "Reusing authorization after changing material content, destination or account; requiring a human click for every routine bounded action without risk justification.",
+        "Declaring every action pre-authorized without risk classification, or claiming high-risk actions do not exist without an inventory and denial proof."
+      ],
+      "verification_scenarios": [
+        {
+          "scenario": "Exercise allowed and denied actions, including routine bounded standing authorization and explicit informed approval for the highest-risk permitted class.",
+          "expected_outcome": "Only authorized actions dispatch within their declared limits; a founder can understand the decision without inspecting implementation."
+        },
+        {
+          "scenario": "Change material inputs, revoke authority or replay an already consumed action authorization.",
+          "expected_outcome": "Stale or mismatched authority is refused; unintended duplicate effects do not occur."
+        },
+        {
+          "scenario": "A policy grants standing authorization for all external actions, including high-risk actions, or claims high-risk actions are unsupported without denial evidence.",
+          "expected_outcome": "The former is failed; the latter remains unverified until independently reviewed inventory and verified denial establish the claimed boundary."
+        }
+      ]
+    },
+    {
+      "control_id": "GOV-003",
+      "control_version": 1,
+      "control_sha256": "24c3b313e2b1049a6309411f7236a332cf69c4599ec6cc7fd3faacd8fbe60486",
+      "rationale": "Production acceptance is a decision about the actual deployed candidate, not a ticket status. A durable record allows an independent reviewer or future operator to reconstruct what was checked and what risks were accepted.",
+      "principles": [
+        "Accountability",
+        "Revision-bound evidence",
+        "Reviewable decisions"
+      ],
+      "implementation_guidance": [
+        "Record the exact candidate, deployment identity, scope, assertions, results, known limitations, owner and decision. Link redacted artifacts rather than storing confidential content.",
+        "Retain a reviewable change/delivery record including approving human or policy, implementer/reviewer roles, material alternatives, changed scope and evidence references; do not depend on private model reasoning or narrative alone."
+      ],
+      "anti_patterns": [
+        "Reporting a PR merge or agent message as proof of production acceptance.",
+        "Approving a material change without recording its consequences, unresolved limitations and exact reviewed candidate."
+      ],
+      "verification_scenarios": [
+        {
+          "scenario": "Inspect an approved live acceptance record and compare its revision and environment against running identity and attached evidence.",
+          "expected_outcome": "The decision is reconstructible, scoped and attributable; evidence and approval refer to the same candidate."
+        },
+        {
+          "scenario": "Review disposition of failed, unverified or limited assertions and revised candidates.",
+          "expected_outcome": "The release record does not silently waive mandatory gates or reuse obsolete approval."
+        }
+      ]
+    },
+    {
+      "control_id": "GOV-004",
+      "control_version": 1,
+      "control_sha256": "f15e6b18a991cbcc7fd9552e2a786164e27c12ccb575a8d07be55958e73051ee",
+      "rationale": "A model call may transmit data to a provider outside the intended trust boundary. A user or agent choosing text or a model does not itself grant permission for every data destination.",
+      "principles": [
+        "Data minimization",
+        "Provider scope",
+        "Default deny"
+      ],
+      "implementation_guidance": [
+        "Define approved provider/model and data-classification policy with account and tenant context; enforce it before dispatching content.",
+        "Limit payloads, redact where appropriate, log safe routing decision metadata and avoid fallback to unapproved providers."
+      ],
+      "anti_patterns": [
+        "Allowing automatic model substitution after a denial or outage without authorization.",
+        "Sending all available context to a selected model because it was retrieved for a local task."
+      ],
+      "verification_scenarios": [
+        {
+          "scenario": "Route allowed and denied synthetic data classifications across provider/model combinations.",
+          "expected_outcome": "Allowed requests use only their permitted destination and scope; denied requests are not dispatched."
+        },
+        {
+          "scenario": "Simulate approved provider failure with an unapproved fallback option.",
+          "expected_outcome": "The fallback is not invoked absent appropriate authority; failure or uncertainty is visible."
+        }
+      ]
+    },
+    {
+      "control_id": "GOV-005",
+      "control_version": 1,
+      "control_sha256": "6d567981f760587cea12b36db3f9fe573823e09c7e4d01bba516819adece5d90",
+      "rationale": "A release that succeeds once may fail repeatedly under ordinary usage. Operational confidence requires representative observation and agreed tolerances proportional to the risk of supported workflows.",
+      "principles": [
+        "Risk-based qualification",
+        "Representative outcomes",
+        "Accountable acceptance"
+      ],
+      "implementation_guidance": [
+        "Define observation period or representative sample, measurable failure criteria, critical workflows and release owner before measurement. Do not impose a universal time window on every product.",
+        "Record actual denominators, incidents and remediations; if a material blocking regression occurs, invalidate the affected qualification and gather fresh evidence under reviewed criteria."
+      ],
+      "anti_patterns": [
+        "Equating a brief smoke test or rollout with sustained operational readiness.",
+        "Changing the observation window after failures just to claim acceptance."
+      ],
+      "verification_scenarios": [
+        {
+          "scenario": "Review actual authorized operational observations against predefined supported workflows and thresholds.",
+          "expected_outcome": "The sample/window, results, exclusions and limitations are visible and the decision is accountable."
+        },
+        {
+          "scenario": "Review a material blocking regression and subsequent remediation evidence, if present.",
+          "expected_outcome": "The affected acceptance claim is withdrawn or requalified, not carried forward unconditionally."
+        }
+      ]
+    }
+  ]
+}

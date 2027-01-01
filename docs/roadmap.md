@@ -6,6 +6,9 @@ Track implementation in the [public GitHub milestones](https://github.com/Marcob
 
 - Define scope, evidence schema, control schema, applicability rules, severity, mandatory gates and maturity model.
 - Extract about 30–50 candidate controls from engineering lessons. Map to established public frameworks and define expected evidence.
+- Provide an informative Control Handbook with version-bound engineering rationale, implementation guidance, anti-patterns and verification scenarios for every draft control. Include a founder-facing AI development and independent review workflow; validate completeness and generated documentation.
+- Evaluate development provenance and change economy as candidate extensions or refinements; do not claim instrumentation or complexity scoring before validation.
+- Deliver the [Starter Toolkit](../QUICKSTART.md) with practical manual and agent-assisted workflows, a blank evidence initializer, reusable templates, and a reproducible synthetic defect-and-fix exercise. Obtain independent fresh-user validation before milestone acceptance.
 - Establish a sanitized benchmark fixture policy and publish named limitations.
 - Calibrate the draft against sanitized or synthetic reproductions of historical engineering defects and known-good examples; keep private code and customer details private.
 - Verify publication readiness and reference versions before versioned releases. Keep all public development surfaces, including Git history, branches, tags, issues, pull requests and release artifacts, free of private project data and references.
@@ -45,4 +48,4 @@ Track implementation in the [public GitHub milestones](https://github.com/Marcob
 
 ## First milestone acceptance
 
-A user can read the draft standard and understand what it proves, what it does not prove, how findings become remediation tasks, and how a versioned control would be evaluated. Do not describe the project as production-ready, certified or released merely because a repository exists.
+A user can discover the starter toolkit, select an assessment or planning path, produce a scoped evidence-backed report and remediation/change plan, reproduce the synthetic defect and fix, and understand what remains unverified. Independent usability review, the public case-study baseline and the v0.1 acceptance evidence are required; a locally passing exercise alone is not milestone completion. Do not describe the project as production-ready, certified or released merely because a repository exists.

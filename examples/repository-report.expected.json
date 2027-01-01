@@ -4,15 +4,17 @@
   "synthetic": true,
   "verdict": "example_only",
   "simulated_verdict": "blocked",
-  "verified_evidence_score": 2.5,
+  "verified_evidence_score": 2.0,
   "state_counts": {
     "verified": 1,
     "failed": 1,
     "observed": 1,
-    "unverified": 30,
-    "not_applicable": 10
+    "unverified": 41,
+    "not_applicable": 12
   },
-  "failed_blockers": ["SEC-001"],
-  "catalog_sha256": "5d43302f1cc7207361b28091690d03f4ab435866a9651f221927ef10306e386e",
-  "evidence_bundle_sha256": "b2773bbbf5e6d53f5dc8ccf425f54ef878fdbdf1cec12e7d2fbed18d889ab9ad"
+  "failed_blockers": [
+    "SEC-001"
+  ],
+  "catalog_sha256": "5cfc454173deadc196f69a2f2581203502f0902a1b42dff167814995e1fb5135",
+  "evidence_bundle_sha256": "122ffa6f7795051c6116c5cdef8f060681c073fece1277d5dd9ecb03e0ed2758"
 }

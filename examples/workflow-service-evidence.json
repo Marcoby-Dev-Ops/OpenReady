@@ -1,0 +1,113 @@
+{
+  "framework_version": "0.1.0-draft",
+  "subject": {
+    "repository": "synthetic/workflow-service",
+    "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  },
+  "assessment_scope": "verified",
+  "assessed_at": "2026-12-30T20:00:00Z",
+  "synthetic": true,
+  "profile_label": "Governed workflow automation service (fictional)",
+  "capabilities": {
+    "http_api": {
+      "state": "present",
+      "basis": "Fictional capability declaration: Tenant-scoped scheduled workflows and externally connected agent tools; no direct payment processing."
+    },
+    "authentication": {
+      "state": "present",
+      "basis": "Fictional capability declaration: Tenant-scoped scheduled workflows and externally connected agent tools; no direct payment processing."
+    },
+    "multi_tenant": {
+      "state": "present",
+      "basis": "Fictional capability declaration: Tenant-scoped scheduled workflows and externally connected agent tools; no direct payment processing."
+    },
+    "persistent_data": {
+      "state": "present",
+      "basis": "Fictional capability declaration: Tenant-scoped scheduled workflows and externally connected agent tools; no direct payment processing."
+    },
+    "payments": {
+      "state": "absent",
+      "basis": "Fictional capability declaration: Tenant-scoped scheduled workflows and externally connected agent tools; no direct payment processing."
+    },
+    "async_jobs": {
+      "state": "present",
+      "basis": "Fictional capability declaration: Tenant-scoped scheduled workflows and externally connected agent tools; no direct payment processing."
+    },
+    "external_writes": {
+      "state": "present",
+      "basis": "Fictional capability declaration: Tenant-scoped scheduled workflows and externally connected agent tools; no direct payment processing."
+    },
+    "agentic_ai": {
+      "state": "present",
+      "basis": "Fictional capability declaration: Tenant-scoped scheduled workflows and externally connected agent tools; no direct payment processing."
+    },
+    "user_input": {
+      "state": "present",
+      "basis": "Fictional capability declaration: Tenant-scoped scheduled workflows and externally connected agent tools; no direct payment processing."
+    },
+    "runtime_service": {
+      "state": "present",
+      "basis": "Fictional capability declaration: Tenant-scoped scheduled workflows and externally connected agent tools; no direct payment processing."
+    },
+    "user_scoped_data": {
+      "state": "present",
+      "basis": "Fictional declaration: records are scoped to their owners."
+    }
+  },
+  "evidence": [
+    {
+      "id": "simulation-1",
+      "control_id": "DATA-006",
+      "control_version": 1,
+      "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "scope": "verified",
+      "kind": "behavioral_test",
+      "environment": "fictional isolated fixture",
+      "locator": "fixture://workflow-service/DATA-006",
+      "assertion": "Assume a delayed task update marks a cancelled workflow run active.",
+      "outcome": "fail",
+      "limitations": [
+        "Hypothetical adjudication only; no application, source inspection, or behavioral test was executed."
+      ],
+      "observed_at": "2026-12-30T20:00:00Z",
+      "valid_until": "2026-12-30T20:00:00Z",
+      "freshness_basis": "Synthetic fixture; valid only at the illustrative assessment instant."
+    },
+    {
+      "id": "simulation-2",
+      "control_id": "REL-007",
+      "control_version": 1,
+      "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "scope": "verified",
+      "kind": "behavioral_test",
+      "environment": "fictional isolated fixture",
+      "locator": "fixture://workflow-service/REL-007",
+      "assertion": "Assume repeated dispatch and overlapping submissions perform one external document operation and record one result.",
+      "outcome": "pass",
+      "limitations": [
+        "Hypothetical adjudication only; no application, source inspection, or behavioral test was executed."
+      ],
+      "observed_at": "2026-12-30T20:00:00Z",
+      "valid_until": "2026-12-30T20:00:00Z",
+      "freshness_basis": "Synthetic fixture; valid only at the illustrative assessment instant."
+    },
+    {
+      "id": "simulation-3",
+      "control_id": "GOV-002",
+      "control_version": 3,
+      "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "scope": "repository",
+      "kind": "source_review",
+      "environment": "fictional isolated fixture",
+      "locator": "fixture://workflow-service/GOV-002",
+      "assertion": "Assume an approval interface is present; stale and modified authorization denial is not demonstrated.",
+      "outcome": "observed",
+      "limitations": [
+        "Hypothetical adjudication only; no application, source inspection, or behavioral test was executed."
+      ],
+      "observed_at": "2026-12-30T20:00:00Z",
+      "valid_until": "2026-12-30T20:00:00Z",
+      "freshness_basis": "Synthetic fixture; valid only at the illustrative assessment instant."
+    }
+  ]
+}
